@@ -59,6 +59,39 @@ jobs:
   assert.equal(w.on_triggers, 'release');
 });
 
+// A tag-push release workflow -- `on: { push: { tags: [v*] } }` with no
+// `branches:` -- is already narrowed by its tag patterns. A paths: filter there
+// would stop its tag releases from firing, so it is not an ungated push and
+// must not be flagged. But a push that also fires on a branch, and
+// pull_request (which has no tag form), still must be. (WF_NO_PATHS_FILTER
+// regression, v1.6.1.)
+
+test('a push gated to tags only takes no paths filter', () => {
+  const w = wf('on: { push: { tags: ["v*"] } }\njobs:\n  release: { runs-on: ubuntu-latest }\n');
+  assert.equal(w.has_paths_filter, 1, 'tags already filter the trigger; paths would break releases');
+  assert.equal(w.on_triggers, 'push');
+});
+
+test('a tags-ignore-only push also takes no paths filter', () => {
+  const w = wf('on: { push: { tags-ignore: ["nightly-*"] } }\njobs:\n  t: { runs-on: ubuntu-latest }\n');
+  assert.equal(w.has_paths_filter, 1);
+});
+
+test('a push on branches with no paths is still ungated', () => {
+  const w = wf('on: { push: { branches: [main] } }\njobs:\n  t: { runs-on: ubuntu-latest }\n');
+  assert.equal(w.has_paths_filter, 0, 'a branch push needs a paths filter');
+});
+
+test('a push on both branches and tags, with no paths, is still ungated', () => {
+  const w = wf('on: { push: { branches: [main], tags: ["v*"] } }\njobs:\n  t: { runs-on: ubuntu-latest }\n');
+  assert.equal(w.has_paths_filter, 0, 'the branch half of the trigger is unfiltered');
+});
+
+test('a tags-only push beside an ungated pull_request is still ungated', () => {
+  const w = wf('on: { push: { tags: ["v*"] }, pull_request: {} }\njobs:\n  t: { runs-on: ubuntu-latest }\n');
+  assert.equal(w.has_paths_filter, 0, 'pull_request has no tag form and is unfiltered');
+});
+
 test('resolves runners hidden behind a matrix', () => {
   const w = wf(`
 on: { push: { paths: ['src/**'] } }

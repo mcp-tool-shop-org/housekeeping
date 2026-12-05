@@ -1,20 +1,17 @@
 # housekeeping: how it works
 
-Mapped at 2026-12-05 from commit 6d4d51b by Atlas 1.27.0.
+Mapped at 2026-12-05 from commit e83b423 by Atlas 1.28.0.
 
 ## What this is
 
 An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules. (written by a person)
 
-6 parts, mostly JavaScript (46 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
+6 parts, mostly JavaScript (47 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-11-11 (1fa6028)
+## What changed since 2026-12-05 (6d4d51b)
 
-- .github/workflows/ci.yml is now also read by test/atlas-cli.test.mjs and test/queue.test.mjs.
-- README.md is now also read by test/queue.test.mjs.
-- site/package-lock.json is now also read by test/atlas-cli.test.mjs.
-- And 1 more new writer or reader of a place.
-- 4 files added and 10 changed content, across 5 parts.
+- src/schema.sql is now also read by test/wf-tag-only-paths-filter.test.mjs.
+- 1 file added and 7 changed content, across 4 parts.
 
 ## What comes in
 
@@ -50,7 +47,7 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/analyze.mjs** and **src/report.mjs** changed together in 5 of 9 commits, inside the src part.
+- **src/analyze.mjs** and **src/report.mjs** changed together in 5 of 10 commits, inside the src part.
 
 Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 

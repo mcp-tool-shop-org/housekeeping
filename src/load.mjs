@@ -9,7 +9,7 @@ import { parse as parseYaml } from 'yaml';
 import {
   editsWorkflowFiles, prCreateWithDefaultToken, auditSteps,
   pagesDeployJobs, jobEnvironment, jobRunsOnDefaultBranch, atlasCheckPins,
-  resolveFailedStep, scheduleGaps,
+  resolveFailedStep, scheduleGaps, isTagOnlyPush,
 } from './workflow-risks.mjs';
 import { safeJson } from './collect.mjs';
 import { reconcileRepos } from './cost.mjs';
@@ -132,12 +132,17 @@ export function inspectWorkflow(text, path, defaultBranch = null, atlasEnv = nul
   out.on_triggers = triggers.join(',');
   out.has_workflow_dispatch = bool(triggers.includes('workflow_dispatch'));
 
-  // "paths-gated" only means anything for push/pull_request triggers.
+  // "paths-gated" only means anything for push/pull_request triggers. A push
+  // that fires on tags alone (isTagOnlyPush) is already narrowed by its tag
+  // patterns and takes no paths filter -- one would stop its tag releases from
+  // firing -- so it is not counted as an ungated push. pull_request has no tag
+  // form, so it always counts.
   if (on && typeof on === 'object' && !Array.isArray(on)) {
-    const gated = ['push', 'pull_request'].filter(t => on[t] && typeof on[t] === 'object');
-    const anyPushLike = ['push', 'pull_request'].some(t => t in on);
+    const pushLike = ['push', 'pull_request'].filter(
+      t => t in on && !(t === 'push' && isTagOnlyPush(on.push)));
+    const gated = pushLike.filter(t => on[t] && typeof on[t] === 'object');
     out.has_paths_filter = bool(
-      !anyPushLike || gated.some(t => on[t]['paths'] || on[t]['paths-ignore'])
+      pushLike.length === 0 || gated.some(t => on[t]['paths'] || on[t]['paths-ignore'])
     );
   } else {
     // `on: push` bare form is by definition ungated.

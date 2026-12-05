@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "fa8020f5ef4da78c3a5246cbe7b05ab5aeeeda0efe685348f999aafe12c05d1b",
+          "hash": "53e0e3f7db0926d4443d60964320014a384a72cdad14819ba5dc7972f25f2085",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -44,7 +44,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "5f17372ad5455fb1cf6b843757b0a80c1dfe89a6ccc3142bb3c8d0e0b955280f",
+          "hash": "1848c59a39fb38d233e9efa74e031a88a1ef352358020f5fb4bbb9cb745d8582",
           "path": "CHANGELOG.md"
         },
         {
@@ -104,11 +104,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "cfc5ac69d67099507973009e573928b7ef3c13d237fa589ce1eae0a1c94d9a49",
+          "hash": "9c6124d467f91c70592a586e8e7baada70aa6513afd9c0debb21e70a7556523c",
           "path": "package-lock.json"
         },
         {
-          "hash": "73bd3bac6fbfaf2079da0a215bcf52c63a024ccd968dd6fae1ff99115dec14d7",
+          "hash": "3c39081e01130db25de884a7aca75230e41b6ed68670ad88b5a5f679e6edd65f",
           "path": "package.json"
         }
       ],
@@ -3169,35 +3169,35 @@
             {
               "in": "failedStepRows",
               "kind": "catch",
-              "line": 449
+              "line": 454
             },
             {
               "in": "loadSnapshot",
               "kind": "catch",
-              "line": 520
+              "line": 525
             },
             {
               "in": "loadSnapshot",
               "kind": "throw",
-              "line": 522
+              "line": 527
             },
             {
               "in": "latestSnapshotFile",
               "kind": "catch",
-              "line": 949
+              "line": 954
             },
             {
               "in": "latestSnapshotFile",
               "kind": "throw",
-              "line": 949
+              "line": 954
             },
             {
               "in": "latestSnapshotFile",
               "kind": "throw",
-              "line": 950
+              "line": 955
             }
           ],
-          "hash": "d359bca3cc08072284470a4ac84ab8e434fcfb52b5a0286a5980579ed718c517",
+          "hash": "1d07e62bdeecb0148f2e4d59ba311ab3bba6d14f9c1f61ea7c9f9c641a52353d",
           "importNames": [
             {
               "form": "import",
@@ -3246,56 +3246,63 @@
             {
               "calls": [
                 {
-                  "line": 189,
+                  "line": 142,
+                  "name": "isTagOnlyPush",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  }
+                },
+                {
+                  "line": 194,
                   "name": "editsWorkflowFiles",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 190,
+                  "line": 195,
                   "name": "prCreateWithDefaultToken",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 192,
+                  "line": 197,
                   "name": "auditSteps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 196,
+                  "line": 201,
                   "name": "atlasCheckPins",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 198,
+                  "line": 203,
                   "name": "scheduleGaps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 202,
+                  "line": 207,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 209,
+                  "line": 214,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 216,
+                  "line": 221,
                   "name": "jobRunsOnDefaultBranch",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3310,7 +3317,7 @@
             {
               "calls": [
                 {
-                  "line": 338,
+                  "line": 343,
                   "name": "safeJson",
                   "target": {
                     "file": "src/collect.mjs"
@@ -3325,7 +3332,7 @@
             {
               "calls": [
                 {
-                  "line": 462,
+                  "line": 467,
                   "name": "resolveFailedStep",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3340,18 +3347,18 @@
             {
               "calls": [
                 {
-                  "line": 515,
+                  "line": 520,
                   "name": "exec",
                   "target": null
                 },
                 {
-                  "line": 527,
+                  "line": 532,
                   "name": "prepare",
                   "target": null,
                   "via": "ins"
                 },
                 {
-                  "line": 590,
+                  "line": 595,
                   "name": "safeJson",
                   "target": {
                     "file": "src/collect.mjs"
@@ -3359,7 +3366,15 @@
                   "via": "loadSnapshotInner"
                 },
                 {
-                  "line": 189,
+                  "line": 142,
+                  "name": "isTagOnlyPush",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  },
+                  "via": "inspectWorkflow"
+                },
+                {
+                  "line": 194,
                   "name": "editsWorkflowFiles",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3367,7 +3382,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 190,
+                  "line": 195,
                   "name": "prCreateWithDefaultToken",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3375,7 +3390,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 192,
+                  "line": 197,
                   "name": "auditSteps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3383,7 +3398,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 196,
+                  "line": 201,
                   "name": "atlasCheckPins",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3391,7 +3406,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 198,
+                  "line": 203,
                   "name": "scheduleGaps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3399,7 +3414,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 202,
+                  "line": 207,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3407,7 +3422,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 209,
+                  "line": 214,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3415,7 +3430,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 216,
+                  "line": 221,
                   "name": "jobRunsOnDefaultBranch",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3423,7 +3438,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 462,
+                  "line": 467,
                   "name": "resolveFailedStep",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3431,7 +3446,7 @@
                   "via": "failedStepRows"
                 },
                 {
-                  "line": 923,
+                  "line": 928,
                   "name": "reconcileRepos",
                   "target": {
                     "file": "src/cost.mjs"
@@ -3439,7 +3454,7 @@
                   "via": "loadSnapshotInner"
                 },
                 {
-                  "line": 518,
+                  "line": 523,
                   "name": "exec",
                   "target": null
                 }
@@ -3452,20 +3467,28 @@
             {
               "calls": [
                 {
-                  "line": 527,
+                  "line": 532,
                   "name": "prepare",
                   "target": null,
                   "via": "ins"
                 },
                 {
-                  "line": 590,
+                  "line": 595,
                   "name": "safeJson",
                   "target": {
                     "file": "src/collect.mjs"
                   }
                 },
                 {
-                  "line": 189,
+                  "line": 142,
+                  "name": "isTagOnlyPush",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  },
+                  "via": "inspectWorkflow"
+                },
+                {
+                  "line": 194,
                   "name": "editsWorkflowFiles",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3473,7 +3496,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 190,
+                  "line": 195,
                   "name": "prCreateWithDefaultToken",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3481,7 +3504,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 192,
+                  "line": 197,
                   "name": "auditSteps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3489,7 +3512,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 196,
+                  "line": 201,
                   "name": "atlasCheckPins",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3497,7 +3520,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 198,
+                  "line": 203,
                   "name": "scheduleGaps",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3505,7 +3528,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 202,
+                  "line": 207,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3513,7 +3536,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 209,
+                  "line": 214,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3521,7 +3544,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 216,
+                  "line": 221,
                   "name": "jobRunsOnDefaultBranch",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3529,7 +3552,7 @@
                   "via": "inspectWorkflow"
                 },
                 {
-                  "line": 462,
+                  "line": 467,
                   "name": "resolveFailedStep",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -3537,7 +3560,7 @@
                   "via": "failedStepRows"
                 },
                 {
-                  "line": 923,
+                  "line": 928,
                   "name": "reconcileRepos",
                   "target": {
                     "file": "src/cost.mjs"
@@ -3552,7 +3575,7 @@
             {
               "calls": [
                 {
-                  "line": 946,
+                  "line": 951,
                   "name": "DATA_DIR",
                   "passed": true,
                   "target": {
@@ -3561,7 +3584,7 @@
                 },
                 {
                   "branch": "!files.length",
-                  "line": 950,
+                  "line": 955,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
@@ -4078,6 +4101,7 @@
             "cronFiresPerYear",
             "editsWorkflowFiles",
             "filterMatches",
+            "isTagOnlyPush",
             "jobEnvironment",
             "jobRunsOnDefaultBranch",
             "pagesDeployJobs",
@@ -4088,7 +4112,7 @@
             "skipsWhenPrivate",
             "stepDisplayName"
           ],
-          "hash": "75cc01f88b5a89b3ea8e0819d2bd46ce03f256d8929f8a9d408c770a3a94c432",
+          "hash": "fc86b6b2ca5063f0e2d0da49ebfaa9c2820ceb6ee81c06f5f814338b41781c65",
           "path": "src/workflow-risks.mjs"
         }
       ],
@@ -4137,7 +4161,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 28,
+      "testedBy": 29,
       "unresolvedSites": 0
     },
     {
@@ -4417,7 +4441,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "af1c0299b1d71d30678cfe49728914e66728e0e11cca9107388dc5472aee4b9b",
+          "hash": "c46fa993e87ccafaca82ec49b8b4ecee907d93feae07bb896260e2233a6f122b",
           "importsFiles": [
             "src/load.mjs"
           ],
@@ -4530,6 +4554,19 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "083e06a262e13d9bd8a37bc31ca92a244adcf0172e1e33640651156352ebef18",
+          "importOrder": [
+            "src/load.mjs",
+            "src/analyze.mjs"
+          ],
+          "importsFiles": [
+            "src/analyze.mjs",
+            "src/load.mjs"
+          ],
+          "path": "test/wf-tag-only-paths-filter.test.mjs",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "1182dec300a49553e46edf322ab32e51fb36f2fb7e8430c8cbbb01d9445e34b4",
           "importsFiles": [
             "src/load.mjs"
@@ -4633,7 +4670,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 29
+          "files": 30
         },
         {
           "boundary": "src",
@@ -4670,7 +4707,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 29,
+          "files": 30,
           "job": "test",
           "runner": "node --test",
           "step": "3",
@@ -4982,7 +5019,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 29
+          "files": 30
         },
         {
           "boundary": "src",
@@ -5019,7 +5056,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 29,
+          "files": 30,
           "job": "publish",
           "runner": "node --test",
           "step": "5",
@@ -5138,10 +5175,10 @@
       "to": "src"
     }
   ],
-  "engine": "1.27.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "6d4d51b4f44f72c6ac98331314dbe5fbcf5ea7fa",
-    "tracked": 90
+    "commit": "e83b4230a041d77a860d1b9b86a73c4cc1bb2939",
+    "tracked": 91
   },
   "landings": [
     {
@@ -5476,6 +5513,12 @@
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "test/wf-tag-only-paths-filter.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "src/schema.sql",
@@ -5488,7 +5531,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.6.0"
+      "version": "1.6.1"
     },
     {
       "name": "site",
@@ -5572,6 +5615,7 @@
       "versionFrom": "site/package-lock.json"
     }
   ],
+  "packageFacts": 1,
   "packagesPublished": [
     {
       "doors": [
@@ -5582,11 +5626,11 @@
       "name": "@mcptoolshop/housekeeping",
       "purl": "pkg:npm/%40mcptoolshop/housekeeping",
       "repository": "https://github.com/mcp-tool-shop-org/housekeeping",
-      "version": "1.6.0"
+      "version": "1.6.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 29,
+  "testFiles": 30,
   "unassigned": []
 }

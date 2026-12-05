@@ -3,6 +3,26 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.1] - 2026-12-05
+
+### Fixed
+
+- `WF_NO_PATHS_FILTER` no longer fires on a `push:` trigger gated to tags alone
+  (`on: { push: { tags: [v*] } }` with no `branches:`), the shape of a tag-push
+  release workflow. Its tag patterns already narrow the trigger, and a `paths:`
+  filter there would stop the release from firing at all — a tag push carries no
+  changed file a paths filter can match. A push that also fires on a branch
+  (with or without tags), a bare `on: push`, and `pull_request` (which has no
+  tag form) are still flagged. `WF_NO_CONCURRENCY` and `WF_NO_DISPATCH` are
+  unchanged and still hold a tag-only release to the same concurrency and
+  manual-dispatch rules.
+
+### Changed
+
+- The Atlas engine pin moves from 1.27.0 to 1.28.0: the export (`ATLAS_PIN`),
+  the regenerated map, and the CI `atlas check` move together, as
+  `rules/atlas-map.md` asks.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
