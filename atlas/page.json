@@ -27,24 +27,56 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
-      "changed": 1,
+      "added": 4,
+      "assigned": 0,
+      "changed": 10,
       "moved": 0,
-      "parts": 1,
-      "removed": 0
+      "parts": 5,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now also read by test/atlas-cli.test.mjs and test/queue.test.mjs.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "test/atlas-cli.test.mjs",
+          "test/queue.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "README.md is now also read by test/queue.test.mjs.",
+        "subjects": [
+          "README.md",
+          "test/queue.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "site/package-lock.json is now also read by test/atlas-cli.test.mjs.",
+        "subjects": [
+          "site/package-lock.json",
+          "test/atlas-cli.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 1 more new writer or reader of a place.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-07; 1 file changed content.",
+        "sentence": "4 files added and 10 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b004591ab2033729d50c00c544149b739b308583",
-      "generatedAt": "2026-11-07T18:38:43.537Z"
+      "commit": "1fa6028ace0503951704f2ce38295d191e14e38a",
+      "generatedAt": "2026-11-11T22:19:19.599Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -68,9 +100,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "1fa6028ace0503951704f2ce38295d191e14e38a",
+  "commit": "6d4d51b4f44f72c6ac98331314dbe5fbcf5ea7fa",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly JavaScript (42 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
+  "derived": "6 parts, mostly JavaScript (46 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
     {
       "checks": [],
@@ -85,12 +117,12 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 27
+          "files": 29
         },
         {
           "boundary": "src",
           "depth": 1,
-          "files": 12
+          "files": 14
         }
       ],
       "runs": [
@@ -119,12 +151,12 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 27
+          "files": 29
         },
         {
           "boundary": "src",
           "depth": 1,
-          "files": 12
+          "files": 14
         }
       ],
       "runs": [
@@ -186,7 +218,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 13
+          "files": 15
         }
       ],
       "runs": [
@@ -212,7 +244,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 12
+          "files": 14
         }
       ],
       "runs": [
@@ -235,12 +267,12 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.27.0",
   "generated": [],
-  "generatedAt": "2026-11-11T22:19:19.599Z",
+  "generatedAt": "2026-12-05T17:16:02.451Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
-    "1 write and 29 reads go to a path their caller passes, not to this repository.",
+    "1 write and 41 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.",
     "1 write goes to a temporary directory, not to this repository.",
     "6 commands are built at run time and not followed, 1 of them in tests.",
@@ -268,9 +300,9 @@
   "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests.",
   "summary": "An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules.",
   "summaryFrom": "person",
-  "testFiles": 27,
+  "testFiles": 29,
   "testedBy": {
-    "src": 26
+    "src": 28
   },
   "testedCodeParts": 1,
   "unnamedWrites": 3,

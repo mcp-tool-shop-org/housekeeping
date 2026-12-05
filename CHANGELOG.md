@@ -3,6 +3,28 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0] - 2026-12-05
+
+### Added
+
+- `hk queue` and MCP tool `hk_queue`: deterministic, read-only remediation queue
+  grouping every finding from the newest snapshot into seven actionable sweep
+  lanes (`security-alerts`, `lockfile-cves`, `mainline-ci`, `atlas-rollout`,
+  `workflow-rules`, `pr-backlog`, `repo-hygiene`), ranked by severity and
+  health penalty (`--by-lane`, `--lane`, `--category`, `--severity`, `--repo`,
+  `--limit`, `--include-meta`, `--json`).
+- `hk atlas` and MCP tool `hk_atlas`: fleet-wide Atlas rollout auditor showing
+  engine distribution, unmapped active repositories (`--missing`), repositories
+  behind the fleet target or a `--target <semver>` override (`--behind`), and
+  aggregated `D1`/`D2` door findings (`--doors`, `--json`).
+
+### Security
+
+- Updated `cross-spawn` in root `package-lock.json` (`7.1.2`, clearing
+  `GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`) and
+  bumped `astro` (`7.3.5 -> 7.4.12`) in `site/` (0 audit vulnerabilities,
+  cross-platform native bindings preserved).
+
 ## [1.5.0] - 2026-11-07
 
 ### Added

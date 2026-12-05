@@ -1,16 +1,20 @@
 # housekeeping: how it works
 
-Mapped at 2026-11-11 from commit 1fa6028 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 6d4d51b by Atlas 1.27.0.
 
 ## What this is
 
 An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules. (written by a person)
 
-6 parts, mostly JavaScript (42 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
+6 parts, mostly JavaScript (46 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-11-07 (b004591)
+## What changed since 2026-11-11 (1fa6028)
 
-Nothing structural changed since 2026-11-07; 1 file changed content.
+- .github/workflows/ci.yml is now also read by test/atlas-cli.test.mjs and test/queue.test.mjs.
+- README.md is now also read by test/queue.test.mjs.
+- site/package-lock.json is now also read by test/atlas-cli.test.mjs.
+- And 1 more new writer or reader of a place.
+- 4 files added and 10 changed content, across 5 parts.
 
 ## What comes in
 
@@ -23,7 +27,7 @@ Nothing structural changed since 2026-11-07; 1 file changed content.
 ## What happens through CI
 
 1. The workflow runs test/ in test.
-2. That reaches src (12 files).
+2. That reaches src (14 files).
 
 ## Who reads the results
 
@@ -81,7 +85,7 @@ Read those in order to follow one run of hk end to end. This path follows hk (a 
 ## What this map cannot see
 
 - 3 writes and 2 reads use paths built at run time and are not named here.
-- 1 write and 29 reads go to a path their caller passes, not to this repository.
+- 1 write and 41 reads go to a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.
 - 1 write goes to a temporary directory, not to this repository.
 - 6 commands are built at run time and not followed, 1 of them in tests.

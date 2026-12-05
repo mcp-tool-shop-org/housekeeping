@@ -9,7 +9,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "da765c34fd177f60576b89e0d27ab72cc3b6febf1314a4eaba2f590684c4a514",
+          "hash": "fa8020f5ef4da78c3a5246cbe7b05ab5aeeeda0efe685348f999aafe12c05d1b",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -44,7 +44,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "eef38a326af91f5c7b2497cd29d79f80b9d60cde3757eef772dc3bde81497dac",
+          "hash": "5f17372ad5455fb1cf6b843757b0a80c1dfe89a6ccc3142bb3c8d0e0b955280f",
           "path": "CHANGELOG.md"
         },
         {
@@ -72,7 +72,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "95de9ec79ed1a4b811539890b22e87f4ff378099b37490a5413345b13a86afc2",
+          "hash": "d063ffd725d59c9a14ac419a03b72d774b2ac1d71e48aab79d9229a721e23428",
           "path": "README.md"
         },
         {
@@ -104,11 +104,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "774377ee7bf9ef307b3b9cb11a9dd422b36545a07a6221b5946fe550ca46a708",
+          "hash": "cfc5ac69d67099507973009e573928b7ef3c13d237fa589ce1eae0a1c94d9a49",
           "path": "package-lock.json"
         },
         {
-          "hash": "2a4a6cc489248e109351a020d138351ce51023831e80803007b6932b472574d4",
+          "hash": "73bd3bac6fbfaf2079da0a215bcf52c63a024ccd968dd6fae1ff99115dec14d7",
           "path": "package.json"
         }
       ],
@@ -168,14 +168,66 @@
       "files": [
         {
           "hash": "f14e96c78422cd3de39964f9d68bcee362c14e426e1dd18bf679e0e002822d3d",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "f1f780d67e0a8e7e3d8921aaebc60f013c1b8372932838fb52d7f287ffd39919",
+          "hash": "9890ab5a28fe2c7579c94ba20d1476af21020c7ba3a767efb5354d86e8a5b71f",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "3d6a0ba855f8b5fdd67cf410eca7311b73b2cc857a2758f8899d0b4c8e9528d9",
+          "hash": "99c18573faff48448f665eedc9caa0306434c5000ae26b064a2333579372fe6b",
           "path": "site/package.json"
         },
         {
@@ -189,6 +241,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -225,6 +309,92 @@
         },
         {
           "hash": "4fb84a646c4d833c33f4058e1ed1775849e855c65e5adb7e45d2a633674bd603",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -233,10 +403,37 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "hash": "14ac532820a70ea51d683c13b061fcf3267d1befd180812ae89012fd31ae1a7f",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -300,15 +497,15 @@
             {
               "in": "parse",
               "kind": "catch",
-              "line": 449
+              "line": 452
             },
             {
               "in": "analyze",
               "kind": "catch",
-              "line": 669
+              "line": 672
             }
           ],
-          "hash": "9b93e0575533a890c49021a048f7cc23a56590ba3ac2ed3e8994b39eaaffbb6c",
+          "hash": "c68de31a707d6dee0c6f7a1f651acc020ecf75f7bb5f60132cda3d6c051f70ae",
           "importsFiles": [
             "src/config.mjs",
             "src/load.mjs"
@@ -318,14 +515,14 @@
             {
               "calls": [
                 {
-                  "line": 301,
+                  "line": 304,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 310,
+                  "line": 313,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -340,12 +537,12 @@
             {
               "calls": [
                 {
-                  "line": 323,
+                  "line": 326,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 301,
+                  "line": 304,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -353,7 +550,7 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 310,
+                  "line": 313,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -369,14 +566,14 @@
             {
               "calls": [
                 {
-                  "line": 337,
+                  "line": 340,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 338,
+                  "line": 341,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -391,14 +588,14 @@
             {
               "calls": [
                 {
-                  "line": 385,
+                  "line": 388,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 338,
+                  "line": 341,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -414,14 +611,14 @@
             {
               "calls": [
                 {
-                  "line": 443,
+                  "line": 446,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 446,
+                  "line": 449,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -436,19 +633,19 @@
             {
               "calls": [
                 {
-                  "line": 569,
+                  "line": 572,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.mjs"
                   }
                 },
                 {
-                  "line": 575,
+                  "line": 578,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 301,
+                  "line": 304,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -456,7 +653,7 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 310,
+                  "line": 313,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -464,12 +661,12 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 650,
+                  "line": 653,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 385,
+                  "line": 388,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -477,7 +674,7 @@
                   "via": "atlasMapFindings"
                 },
                 {
-                  "line": 338,
+                  "line": 341,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -485,14 +682,14 @@
                   "via": "isOlder"
                 },
                 {
-                  "line": 1311,
+                  "line": 1314,
                   "name": "rangeAdmits039",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 1438,
+                  "line": 1441,
                   "name": "prepare",
                   "target": null
                 }
@@ -505,7 +702,7 @@
             {
               "calls": [
                 {
-                  "line": 1443,
+                  "line": 1446,
                   "name": "prepare",
                   "target": null
                 }
@@ -518,82 +715,530 @@
           ]
         },
         {
+          "entry": "atlasView",
+          "entryRule": 4,
+          "exports": [
+            "atlasBehind",
+            "atlasDoors",
+            "atlasMissing",
+            "atlasSummary",
+            "atlasView",
+            "fleetTarget",
+            "formatAtlas",
+            "runAtlas"
+          ],
+          "failurePaths": [
+            {
+              "in": "fleetTarget",
+              "kind": "throw",
+              "line": 35
+            }
+          ],
+          "hash": "1fd063c03e2ef42ba90cd0e73f929392ceb0b40a899b9fd56e5ec09f47adcc45",
+          "importsFiles": [
+            "src/analyze.mjs",
+            "src/errors.mjs",
+            "src/load.mjs"
+          ],
+          "path": "src/atlas-view.mjs",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 34,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "branch": "!parseSemver(override)",
+                  "line": 35,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 37,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 39,
+                  "name": "prepare",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "fleetTarget"
+            },
+            {
+              "calls": [
+                {
+                  "line": 71,
+                  "name": "prepare",
+                  "target": null
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 34,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "!parseSemver(override)",
+                  "line": 35,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 37,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 39,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "fleetTarget"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlasSummary"
+            },
+            {
+              "calls": [
+                {
+                  "line": 124,
+                  "name": "prepare",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlasMissing"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 34,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "!parseSemver(override)",
+                  "line": 35,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 37,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 39,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 147,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 151,
+                  "name": "prepare",
+                  "target": null
+                },
+                {
+                  "line": 158,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 160,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 165,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 165,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlasBehind"
+            },
+            {
+              "calls": [
+                {
+                  "line": 179,
+                  "name": "prepare",
+                  "target": null
+                },
+                {
+                  "line": 186,
+                  "name": "doorFindingRows",
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlasDoors"
+            },
+            {
+              "calls": [
+                {
+                  "line": 71,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasSummary"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 34,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "!parseSemver(override)",
+                  "line": 35,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 37,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 39,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 147,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 151,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 158,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 160,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 165,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 165,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 179,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasDoors"
+                },
+                {
+                  "line": 186,
+                  "name": "doorFindingRows",
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  },
+                  "via": "atlasDoors"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlasView"
+            },
+            {
+              "calls": [
+                {
+                  "line": 71,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasSummary"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 34,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "!parseSemver(override)",
+                  "line": 35,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "branch": "override != null && override !== ''",
+                  "line": 37,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 39,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "fleetTarget"
+                },
+                {
+                  "line": 147,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 151,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 158,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 160,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 165,
+                  "name": "parseSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 165,
+                  "name": "compareSemver",
+                  "target": {
+                    "file": "src/load.mjs"
+                  },
+                  "via": "atlasBehind"
+                },
+                {
+                  "line": 179,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "atlasDoors"
+                },
+                {
+                  "line": 186,
+                  "name": "doorFindingRows",
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  },
+                  "via": "atlasDoors"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "runAtlas"
+            }
+          ]
+        },
+        {
           "entry": "main",
           "entryRule": 1,
           "failurePaths": [
             {
               "in": "latestSid",
               "kind": "throw",
-              "line": 22
+              "line": 24
             },
             {
               "in": "watch",
               "kind": "throw",
-              "line": 166
+              "line": 168
             },
             {
               "in": "repo",
               "kind": "throw",
-              "line": 174
+              "line": 176
             },
             {
               "in": "refresh",
               "kind": "throw",
-              "line": 269
+              "line": 271
             },
             {
               "in": "refresh",
               "kind": "throw",
-              "line": 273
+              "line": 275
             },
             {
               "in": "load",
               "kind": "catch",
-              "line": 302
+              "line": 304
             },
             {
               "in": "load",
               "kind": "throw",
-              "line": 303
+              "line": 305
             },
             {
               "in": "report",
               "kind": "throw",
-              "line": 314
+              "line": 316
             },
             {
               "in": "sql",
               "kind": "catch",
-              "line": 326
+              "line": 328
             },
             {
               "in": "sql",
               "kind": "throw",
-              "line": 326
+              "line": 328
+            },
+            {
+              "in": "parseFlags",
+              "kind": "throw",
+              "line": 344
             },
             {
               "in": "main",
               "kind": "throw",
-              "line": 387
+              "line": 450
             },
             {
               "kind": "catch",
-              "line": 393
+              "line": 456
             },
             {
               "kind": "catch",
-              "line": 396
+              "line": 459
             }
           ],
-          "hash": "41edd1486ebbd84648129a7c34e233c0657bf559531617adef3ae59fe8701311",
+          "hash": "dca92682315831430f009d3ef3b662120f960fce16afadaafab9e5968ddf437c",
           "importsFiles": [
             "src/analyze.mjs",
+            "src/atlas-view.mjs",
             "src/collect.mjs",
             "src/config.mjs",
             "src/errors.mjs",
             "src/gh.mjs",
             "src/load.mjs",
             "src/log.mjs",
+            "src/queue.mjs",
             "src/report.mjs"
           ],
           "path": "src/cli.mjs",
@@ -602,7 +1247,7 @@
               "calls": [
                 {
                   "branch": "!row?.id",
-                  "line": 22,
+                  "line": 24,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
@@ -617,21 +1262,21 @@
             {
               "calls": [
                 {
-                  "line": 242,
+                  "line": 244,
                   "name": "resolveOrg",
                   "target": {
                     "file": "src/config.mjs"
                   }
                 },
                 {
-                  "line": 243,
+                  "line": 245,
                   "name": "openDb",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 259,
+                  "line": 261,
                   "name": "DRILL_BUDGET",
                   "passed": true,
                   "target": {
@@ -639,63 +1284,63 @@
                   }
                 },
                 {
-                  "line": 258,
+                  "line": 260,
                   "name": "preflight",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 277,
+                  "line": 279,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
                   }
                 },
                 {
-                  "line": 279,
+                  "line": 281,
                   "name": "collect",
                   "target": {
                     "file": "src/collect.mjs"
                   }
                 },
                 {
-                  "line": 280,
+                  "line": 282,
                   "name": "loadSnapshot",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 281,
+                  "line": 283,
                   "name": "analyze",
                   "target": {
                     "file": "src/analyze.mjs"
                   }
                 },
                 {
-                  "line": 282,
+                  "line": 284,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
                   }
                 },
                 {
-                  "line": 283,
+                  "line": 285,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.mjs"
                   }
                 },
                 {
-                  "line": 283,
+                  "line": 285,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
                   }
                 },
                 {
-                  "line": 286,
+                  "line": 288,
                   "name": "sweepGaps",
                   "target": {
                     "file": "src/errors.mjs"
@@ -710,42 +1355,42 @@
             {
               "calls": [
                 {
-                  "line": 298,
+                  "line": 300,
                   "name": "openDb",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 299,
+                  "line": 301,
                   "name": "latestSnapshotFile",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 303,
+                  "line": 305,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
                   }
                 },
                 {
-                  "line": 306,
+                  "line": 308,
                   "name": "loadSnapshot",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 307,
+                  "line": 309,
                   "name": "analyze",
                   "target": {
                     "file": "src/analyze.mjs"
                   }
                 },
                 {
-                  "line": 308,
+                  "line": 310,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -760,7 +1405,7 @@
             {
               "calls": [
                 {
-                  "line": 312,
+                  "line": 314,
                   "name": "openDb",
                   "target": {
                     "file": "src/load.mjs"
@@ -768,7 +1413,7 @@
                 },
                 {
                   "branch": "!row?.id",
-                  "line": 22,
+                  "line": 24,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
@@ -777,21 +1422,21 @@
                 },
                 {
                   "branch": "!Number.isInteger(sid)",
-                  "line": 314,
+                  "line": 316,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
                   }
                 },
                 {
-                  "line": 315,
+                  "line": 317,
                   "name": "writeReport",
                   "target": {
                     "file": "src/report.mjs"
                   }
                 },
                 {
-                  "line": 315,
+                  "line": 317,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -806,21 +1451,21 @@
             {
               "calls": [
                 {
-                  "line": 319,
+                  "line": 321,
                   "name": "readOnlyQuery",
                   "target": {
                     "file": "src/errors.mjs"
                   }
                 },
                 {
-                  "line": 322,
+                  "line": 324,
                   "name": "openDb",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 323,
+                  "line": 325,
                   "name": "DB_PATH",
                   "passed": true,
                   "target": {
@@ -828,7 +1473,7 @@
                   }
                 },
                 {
-                  "line": 326,
+                  "line": 328,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
@@ -843,7 +1488,117 @@
             {
               "calls": [
                 {
-                  "line": 385,
+                  "branch": "v === undefined",
+                  "line": 344,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "parseFlags"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "v === undefined",
+                  "line": 344,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "parseFlags"
+                },
+                {
+                  "line": 359,
+                  "name": "openDb",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "line": 361,
+                  "name": "loadConfig",
+                  "target": {
+                    "file": "src/config.mjs"
+                  }
+                },
+                {
+                  "branch": "!row?.id",
+                  "line": 24,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "latestSid"
+                },
+                {
+                  "line": 371,
+                  "name": "runQueue",
+                  "target": {
+                    "file": "src/queue.mjs"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "queue"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "v === undefined",
+                  "line": 344,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "parseFlags"
+                },
+                {
+                  "line": 379,
+                  "name": "openDb",
+                  "target": {
+                    "file": "src/load.mjs"
+                  }
+                },
+                {
+                  "branch": "!row?.id",
+                  "line": 24,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "latestSid"
+                },
+                {
+                  "line": 381,
+                  "name": "loadConfig",
+                  "target": {
+                    "file": "src/config.mjs"
+                  }
+                },
+                {
+                  "line": 380,
+                  "name": "runAtlas",
+                  "target": {
+                    "file": "src/atlas-view.mjs"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "atlas"
+            },
+            {
+              "calls": [
+                {
+                  "line": 448,
                   "name": "levelFromFlags",
                   "target": {
                     "file": "src/log.mjs"
@@ -860,7 +1615,7 @@
                       }
                     }
                   ],
-                  "line": 385,
+                  "line": 448,
                   "name": "parseLevel",
                   "target": {
                     "file": "src/log.mjs"
@@ -878,7 +1633,7 @@
                       "via": "parseLevel"
                     }
                   ],
-                  "line": 385,
+                  "line": 448,
                   "name": "setLevel",
                   "target": {
                     "file": "src/log.mjs"
@@ -886,7 +1641,7 @@
                 },
                 {
                   "branch": "!entry",
-                  "line": 387,
+                  "line": 450,
                   "name": "userError",
                   "target": {
                     "file": "src/errors.mjs"
@@ -1063,6 +1818,20 @@
             }
           ],
           "hash": "f3ebe90d4fbbb0fc9ed0f7863ad14d5e1263e6fa153a32c29e9eaa6f00497f8e",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importsFiles": [
             "src/config.mjs",
             "src/cost.mjs",
@@ -1072,6 +1841,12 @@
             "src/log.mjs",
             "src/paths.mjs",
             "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
           ],
           "path": "src/collect.mjs",
           "sequences": [
@@ -2423,12 +3198,32 @@
             }
           ],
           "hash": "d359bca3cc08072284470a4ac84ab8e434fcfb52b5a0286a5980579ed718c517",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importsFiles": [
             "src/collect.mjs",
             "src/cost.mjs",
             "src/errors.mjs",
             "src/paths.mjs",
             "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
           ],
           "path": "src/load.mjs",
           "sequences": [
@@ -2935,19 +3730,76 @@
           "failurePaths": [
             {
               "kind": "catch",
-              "line": 292
+              "line": 36
+            },
+            {
+              "kind": "catch",
+              "line": 354
             }
           ],
-          "hash": "1319c2e884ab6c526285b24621284290c76485c5a328ddccbf6d6be62016ea5d",
+          "hash": "ab375bef5306fa946c85f4926043fed0111ea72de23f09ac258b2004ffba59dc",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "Server"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/server/index.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "StdioServerTransport"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/server/stdio.js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "ListToolsRequestSchema"
+                },
+                {
+                  "name": "CallToolRequestSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+              "specifier": "@modelcontextprotocol/sdk/types.js",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "src/errors.mjs",
             "src/paths.mjs",
-            "src/analyze.mjs"
+            "src/analyze.mjs",
+            "src/config.mjs",
+            "src/queue.mjs",
+            "src/atlas-view.mjs"
           ],
           "importsFiles": [
             "src/analyze.mjs",
+            "src/atlas-view.mjs",
+            "src/config.mjs",
             "src/errors.mjs",
-            "src/paths.mjs"
+            "src/paths.mjs",
+            "src/queue.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40modelcontextprotocol/sdk"
+            }
           ],
           "path": "src/mcp.mjs",
           "sequences": []
@@ -2958,6 +3810,136 @@
           ],
           "hash": "0f23a2f1f73b477c39e7a005e91053f75a376820a95d3de1d55a52e98277d764",
           "path": "src/paths.mjs"
+        },
+        {
+          "entry": "collectQueue",
+          "entryRule": 4,
+          "exports": [
+            "collectQueue",
+            "formatQueue",
+            "laneFor",
+            "runQueue"
+          ],
+          "failurePaths": [
+            {
+              "in": "collectQueue",
+              "kind": "throw",
+              "line": 130
+            },
+            {
+              "in": "collectQueue",
+              "kind": "throw",
+              "line": 133
+            },
+            {
+              "in": "collectQueue",
+              "kind": "throw",
+              "line": 136
+            }
+          ],
+          "hash": "8c3bbbf1068d08a9cdecd1fbaa36b7b68aa75539b54efc08871ff1ad5e602e5d",
+          "importsFiles": [
+            "src/analyze.mjs",
+            "src/errors.mjs"
+          ],
+          "path": "src/queue.mjs",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "branch": "lane !== null && !LANE_INDEX.has(lane)",
+                  "line": 130,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "branch": "severity !== null && !ORD.has(severity)",
+                  "line": 133,
+                  "name": "join",
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  }
+                },
+                {
+                  "branch": "severity !== null && !ORD.has(severity)",
+                  "line": 133,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "branch": "!isPosInt(limit)",
+                  "line": 136,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "line": 141,
+                  "name": "prepare",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "collectQueue"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "lane !== null && !LANE_INDEX.has(lane)",
+                  "line": 130,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "collectQueue"
+                },
+                {
+                  "branch": "severity !== null && !ORD.has(severity)",
+                  "line": 133,
+                  "name": "join",
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  },
+                  "via": "collectQueue"
+                },
+                {
+                  "branch": "severity !== null && !ORD.has(severity)",
+                  "line": 133,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "collectQueue"
+                },
+                {
+                  "branch": "!isPosInt(limit)",
+                  "line": 136,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  },
+                  "via": "collectQueue"
+                },
+                {
+                  "line": 141,
+                  "name": "prepare",
+                  "target": null,
+                  "via": "collectQueue"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "runQueue"
+            }
+          ]
         },
         {
           "entry": "writeReport",
@@ -3121,7 +4103,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 29,
+          "reads": 41,
           "where": [
             "caller"
           ],
@@ -3149,13 +4131,13 @@
           "writes": 1
         }
       ],
-      "outsideReads": 31,
+      "outsideReads": 43,
       "outsideWrites": 2,
       "role": "code",
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 26,
+      "testedBy": 28,
       "unresolvedSites": 0
     },
     {
@@ -3177,6 +4159,19 @@
             "src/cost.mjs"
           ],
           "path": "test/actions-cost.test.mjs",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "3a5fa50899af16db45f38922ac579e44552d100ceb249068aace4e2525e0c4a1",
+          "importOrder": [
+            "src/load.mjs",
+            "src/atlas-view.mjs"
+          ],
+          "importsFiles": [
+            "src/atlas-view.mjs",
+            "src/load.mjs"
+          ],
+          "path": "test/atlas-cli.test.mjs",
           "testFramework": "node --test"
         },
         {
@@ -3203,8 +4198,28 @@
         },
         {
           "hash": "3fdc1cd74fc7d6ccb6d4f6d99566f8cf4635c35d97dce247d74583b7d9a118fc",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 14,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importsFiles": [
             "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
           ],
           "path": "test/audit-gate.test.mjs",
           "testFramework": "node --test"
@@ -3286,6 +4301,20 @@
         },
         {
           "hash": "3bf254d27532a0a44b2a9fb43340c03f409a548719e97246068e45e6b8dbbab2",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 10,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "src/gh.mjs",
             "src/collect.mjs",
@@ -3297,6 +4326,12 @@
             "src/gh.mjs",
             "src/load.mjs",
             "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
           ],
           "path": "test/deploy-settings.test.mjs",
           "testFramework": "node --test"
@@ -3335,6 +4370,20 @@
         },
         {
           "hash": "8f20c4f0a5cb6cd60ab3493a9669fca2c1341f1900b1878c739adc4555e8fe31",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 15,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "src/workflow-risks.mjs",
             "src/collect.mjs",
@@ -3346,6 +4395,12 @@
             "src/collect.mjs",
             "src/load.mjs",
             "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
           ],
           "path": "test/failed-step.test.mjs",
           "testFramework": "node --test"
@@ -3387,10 +4442,45 @@
         },
         {
           "hash": "3eb7863849df23f8a13d602554d7f83d917f36465ce04c18d46aecd5034653d5",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
           "importsFiles": [
             "src/lockfile.mjs"
           ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
+          ],
           "path": "test/pnpm-lockfile.test.mjs",
+          "testFramework": "node --test"
+        },
+        {
+          "hash": "c43a1a063a4394d70f79fc6fe162ee07bf2a283d57a3ed0a9d0e96a09f65322e",
+          "importOrder": [
+            "src/load.mjs",
+            "src/analyze.mjs",
+            "src/queue.mjs"
+          ],
+          "importsFiles": [
+            "src/analyze.mjs",
+            "src/load.mjs",
+            "src/queue.mjs"
+          ],
+          "path": "test/queue.test.mjs",
           "testFramework": "node --test"
         },
         {
@@ -3543,7 +4633,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 27
+          "files": 29
         },
         {
           "boundary": "src",
@@ -3552,7 +4642,7 @@
             "file": "src/cost.mjs",
             "from": "test/actions-cost.test.mjs"
           },
-          "files": 12
+          "files": 14
         }
       ],
       "readers": [],
@@ -3580,7 +4670,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 27,
+          "files": 29,
           "job": "test",
           "runner": "node --test",
           "step": "3",
@@ -3892,7 +4982,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 27
+          "files": 29
         },
         {
           "boundary": "src",
@@ -3901,7 +4991,7 @@
             "file": "src/cost.mjs",
             "from": "test/actions-cost.test.mjs"
           },
-          "files": 12
+          "files": 14
         }
       ],
       "readers": [],
@@ -3929,7 +5019,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 27,
+          "files": 29,
           "job": "publish",
           "runner": "node --test",
           "step": "5",
@@ -3970,7 +5060,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 13
+          "files": 15
         }
       ],
       "readers": [],
@@ -4012,7 +5102,7 @@
         {
           "boundary": "src",
           "depth": 0,
-          "files": 12
+          "files": 14
         }
       ],
       "readers": [],
@@ -4048,14 +5138,20 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.27.0",
   "generatedFrom": {
-    "commit": "1fa6028ace0503951704f2ce38295d191e14e38a",
-    "tracked": 86
+    "commit": "6d4d51b4f44f72c6ac98331314dbe5fbcf5ea7fa",
+    "tracked": 90
   },
   "landings": [
     {
       "readers": [
+        {
+          "by": "test/atlas-cli.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "test/door-findings.test.mjs",
           "call": "literal",
@@ -4070,6 +5166,12 @@
         },
         {
           "by": "test/inspect-workflow.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "test/queue.test.mjs",
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
@@ -4104,6 +5206,12 @@
     },
     {
       "readers": [
+        {
+          "by": "test/queue.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
         {
           "by": "test/workspace-root.test.mjs",
           "call": "literal",
@@ -4213,6 +5321,12 @@
     {
       "readers": [
         {
+          "by": "test/atlas-cli.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
           "by": "test/door-findings.test.mjs",
           "call": "literal",
           "confidence": "ast",
@@ -4298,6 +5412,12 @@
           "confidence": "ast"
         },
         {
+          "by": "test/atlas-cli.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
           "by": "test/atlas-map.test.mjs",
           "call": "readFileSync",
           "confidence": "ast",
@@ -4350,15 +5470,123 @@
           "call": "readFileSync",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "test/queue.test.mjs",
+          "call": "readFileSync",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "src/schema.sql",
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "@mcptoolshop/housekeeping",
+      "path": "package.json",
+      "role": "root",
+      "roleFrom": "the root manifest",
+      "version": "1.6.0"
+    },
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@modelcontextprotocol/sdk",
+      "purl": "pkg:npm/%40modelcontextprotocol/sdk",
+      "range": "^1.30.0",
+      "version": "1.32.1",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "yaml",
+      "purl": "pkg:npm/yaml",
+      "range": "^2.9.0",
+      "version": "2.9.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.0",
+      "version": "0.42.6",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.4.12",
+      "version": "7.4.12",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packagesPublished": [
+    {
+      "doors": [
+        "Release"
+      ],
+      "how": "named by the publish",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/housekeeping",
+      "purl": "pkg:npm/%40mcptoolshop/housekeeping",
+      "repository": "https://github.com/mcp-tool-shop-org/housekeeping",
+      "version": "1.6.0"
+    }
+  ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 27,
+  "testFiles": 29,
   "unassigned": []
 }

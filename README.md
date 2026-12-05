@@ -72,6 +72,8 @@ Questions an agent answers in a call or two:
 | `hk_repo` | One repository in full: findings, workflows, open pull requests and issues. |
 | `hk_backlog` | Open pull requests or issues across the organization, oldest first. |
 | `hk_health` | A health score per repository, worst first. |
+| `hk_queue` | A ranked remediation queue: every finding sorted into an actionable sweep lane, by repository or by lane. |
+| `hk_atlas` | Fleet-wide Atlas rollout: which repositories have no map, which lag the fleet engine, and the door findings across the fleet. |
 | `hk_cost` | Actions spend by repository, workflow or job, gross and net apart. |
 | `hk_sql` | One read-only `SELECT` or `WITH` statement against the warehouse. |
 | `hk_schema` | The tables and columns, for writing `hk_sql` queries. |
@@ -107,7 +109,9 @@ are built to work together.
 - **Every map, swept.** A sweep reads each repository's committed map along
   with everything else, and reports which repositories have none, which never
   run `atlas check`, and which carry an engine behind the one the rest of the
-  organization pins.
+  organization pins. `hk atlas` (and `hk_atlas`) surface that fleet rollout
+  directly: which repositories have no map, which lag the fleet engine, and the
+  door findings across the fleet.
 - **Where a red run broke.** When a default branch is red, the finding names
   the job and step that failed and, through the map, the command that step
   runs, so the repair starts in the right file.
@@ -175,6 +179,8 @@ hk summary               # portfolio totals
 hk ci                    # repositories whose default branch is red
 hk findings              # findings grouped by severity and code
 hk health                # per-repository health score, worst first
+hk queue                 # ranked remediation queue, every finding in a sweep lane
+hk atlas                 # fleet-wide Atlas rollout: no map, behind the engine, door findings
 hk repo <name>           # one repository in full
 hk prs                   # every open pull request by age
 hk branches              # branches by state: merged, moved after merge, no PR

@@ -93,7 +93,10 @@ export const CHECKERS = [
   { dep: 'oxlint', invokers: ['oxlint'] },
 ];
 export const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
-const SEV_WEIGHT = { critical: 40, high: 15, medium: 6, low: 2, info: 0 };
+// Severity-to-health-penalty, the one weighting both the health score and the
+// queue's per-repo ranking read from. Exported so a second reader cannot drift
+// a private copy of it out of step with healthScores.
+export const SEV_WEIGHT = { critical: 40, high: 15, medium: 6, low: 2, info: 0 };
 
 
 const norm = v => (v == null ? null : String(v).trim().replace(/^v/i, ''));
