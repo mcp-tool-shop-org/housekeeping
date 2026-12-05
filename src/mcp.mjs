@@ -13,6 +13,9 @@ import { join } from 'node:path';
 import { EXIT, formatError, readOnlyQuery, structured, userError } from './errors.mjs';
 import { DATA_DIR, PACKAGE_ROOT } from './paths.mjs';
 import { HEAD_CHECKS_RED } from './analyze.mjs';
+import { loadConfig } from './config.mjs';
+import { runQueue } from './queue.mjs';
+import { runAtlas } from './atlas-view.mjs';
 
 const DB_FILE = process.env.HK_DB || join(DATA_DIR, 'housekeeping.db');
 const VERSION = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).version;
@@ -23,6 +26,14 @@ if (!existsSync(DB_FILE)) {
 }
 const db = new DatabaseSync(DB_FILE, { readOnly: true });
 const sid = () => db.prepare('SELECT MAX(id) AS id FROM snapshot').get().id;
+
+// Meta repos are a fact about the org, read from the config exactly as the CLI
+// reads it, so hk_queue and hk_atlas leave out non-product repositories by
+// default. A malformed config must not take the server down for the other
+// tools, so it falls back to the default meta repo and says so on stderr.
+let META_REPOS = ['.github'];
+try { META_REPOS = loadConfig().metaRepos; }
+catch (e) { console.error(`[hk-mcp] ${formatError(e)} (using default metaRepos ${JSON.stringify(META_REPOS)})`); }
 
 /** Render rows as a pipe table: far cheaper in tokens than pretty-printed JSON. */
 function asTable(rows, note) {
@@ -38,6 +49,7 @@ function asTable(rows, note) {
 
 const str = (d) => ({ type: 'string', description: d });
 const int = (d) => ({ type: 'integer', description: d });
+const bool = (d) => ({ type: 'boolean', description: d });
 
 const TOOLS = [
   {
@@ -179,6 +191,56 @@ const TOOLS = [
       FROM repo r LEFT JOIN finding f ON f.snapshot_id=r.snapshot_id AND f.repo=r.name
       WHERE r.snapshot_id=? AND r.is_archived=0
       GROUP BY r.name ORDER BY penalty DESC, r.name LIMIT ?`).all(sid(), limit)),
+  },
+  {
+    name: 'hk_queue',
+    description: 'A ranked remediation queue: every finding in the newest snapshot sorted into an '
+      + 'actionable sweep lane (security-alerts, lockfile-cves, mainline-ci, atlas-rollout, '
+      + 'workflow-rules, pr-backlog, repo-hygiene), grouped by repository (worst severity first) or, '
+      + 'with by_lane, by lane. Archived and meta repositories are excluded unless include_meta is set. '
+      + 'Filter by lane, category, a minimum severity floor, or repository.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        by_lane: bool('group by lane instead of by repository'),
+        lane: str('one lane: security-alerts | lockfile-cves | mainline-ci | atlas-rollout | workflow-rules | pr-backlog | repo-hygiene'),
+        category: str('ci | security | actions | version | hygiene | metadata | docs | backlog | lifecycle | atlas'),
+        severity: str('minimum severity floor: critical | high | medium | low | info (high means critical+high)'),
+        repo: str('restrict to one repository'),
+        limit: int('max groups, default 25'),
+        include_meta: bool('include meta / non-product repositories'),
+      },
+    },
+    run: ({ by_lane, lane, category, severity, repo, limit = 25, include_meta }) =>
+      runQueue(db, sid(), {
+        metaRepos: META_REPOS, includeMeta: include_meta === true, byLane: by_lane === true,
+        lane: lane ?? null, category: category ?? null, severity: severity ?? null,
+        repo: repo ?? null, limit,
+      }),
+  },
+  {
+    name: 'hk_atlas',
+    description: 'Fleet-wide Atlas rollout from the newest snapshot: the fleet target engine, how many '
+      + 'active repositories carry a committed map versus none, and a breakdown by engine version. '
+      + 'Set missing to list repositories with no map, behind to list maps older than the fleet engine '
+      + '(target overrides the version compared against), or doors to aggregate D1/D2 door findings by '
+      + 'rule and repository.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        missing: bool('list active repositories with no committed Atlas map'),
+        behind: bool('list mapped repositories whose engine lags the fleet target'),
+        doors: bool('aggregate D1/D2 Atlas door findings by rule and repository'),
+        target: str('override the engine version compared against, e.g. 1.28.0'),
+        include_meta: bool('include meta / non-product repositories'),
+      },
+    },
+    run: ({ missing, behind, doors, target, include_meta }) =>
+      runAtlas(db, sid(), {
+        metaRepos: META_REPOS, includeMeta: include_meta === true,
+        missing: missing === true, behind: behind === true, doors: doors === true,
+        target: target ?? undefined,
+      }),
   },
   {
     name: 'hk_cost',

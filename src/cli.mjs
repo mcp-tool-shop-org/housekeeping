@@ -11,6 +11,8 @@ import { collect, DRILL_BUDGET } from './collect.mjs';
 import { preflight } from './gh.mjs';
 import { resolveOrg, loadConfig } from './config.mjs';
 import { writeReport } from './report.mjs';
+import { runQueue } from './queue.mjs';
+import { runAtlas } from './atlas-view.mjs';
 import { EXIT, HkError, userError, exitCodeFor, formatError, readOnlyQuery, sweepGaps } from './errors.mjs';
 import { info, isDebug, levelFromFlags, parseLevel, setLevel } from './log.mjs';
 
@@ -327,6 +329,65 @@ function sql(args) {
   table(rows, { max: 500 });
 }
 
+// Parse a command's own flags: `--name value` for the names in `valued`, and
+// `--name` as a boolean for every other `--name`. Positional arguments come
+// back in `rest`. The global flags (--quiet, --debug, ...) are already stripped
+// before a command sees its args, so only command-specific flags arrive here.
+function parseFlags(args, valued) {
+  const opts = Object.create(null), rest = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (!a.startsWith('--')) { rest.push(a); continue; }
+    const key = a.slice(2);
+    if (valued.has(key)) {
+      const v = args[++i];
+      if (v === undefined) throw userError('USAGE', `--${key} needs a value`, `e.g. --${key} <value>`);
+      opts[key] = v;
+    } else {
+      opts[key] = true;
+    }
+  }
+  return { opts, rest };
+}
+
+// hk queue: the org-wide remediation queue (src/queue.mjs). Every flag maps to
+// a collectQueue option; metaRepos comes from the config, as every view's does.
+// collectQueue validates --lane, --severity and --limit, so a bad value is one
+// USAGE error shared by the CLI and the MCP tool.
+function queue(args) {
+  const { opts } = parseFlags(args, new Set(['lane', 'category', 'severity', 'repo', 'limit']));
+  db = openDb();
+  const o = {
+    metaRepos: loadConfig().metaRepos,
+    includeMeta: opts['include-meta'] === true,
+    byLane: opts['by-lane'] === true,
+    json: opts.json === true,
+    lane: opts.lane ?? null,
+    category: opts.category ?? null,
+    severity: opts.severity ?? null,
+    repo: opts.repo ?? null,
+  };
+  if (opts.limit !== undefined) o.limit = Number(opts.limit);
+  console.log(runQueue(db, latestSid(), o));
+}
+
+// hk atlas: the fleet-wide Atlas rollout view (src/atlas-view.mjs). --target
+// overrides the engine the fleet is measured against; an unparseable one is a
+// USAGE error raised inside the module.
+function atlas(args) {
+  const { opts } = parseFlags(args, new Set(['target']));
+  db = openDb();
+  console.log(runAtlas(db, latestSid(), {
+    metaRepos: loadConfig().metaRepos,
+    includeMeta: opts['include-meta'] === true,
+    missing: opts.missing === true,
+    behind: opts.behind === true,
+    doors: opts.doors === true,
+    target: opts.target,
+    json: opts.json === true,
+  }));
+}
+
 const viaReport = name => args => { db = openDb(); return REPORTS[name](latestSid(), ...args); };
 
 const COMMANDS = {
@@ -338,7 +399,9 @@ const COMMANDS = {
   repo:             ['<name>',          'one repo in full, with findings', viaReport('repo')],
   findings:         ['',                'finding counts by severity, category and code', viaReport('findings')],
   health:           ['',                'per-repo health score, worst first', viaReport('health')],
+  queue:            ['[--by-lane] [--json]', 'remediation queue: findings by sweep lane; filter --lane/--category/--severity/--repo/--limit', queue],
   ci:               ['',                'repos whose default branch is red', viaReport('ci')],
+  atlas:            ['[--json]',        'fleet-wide Atlas rollout: --missing maps, --behind the fleet engine (--target <v>), --doors', atlas],
   actions:          ['',                'every workflow and its rule-compliance flags', viaReport('actions')],
   cost:             ['',                'Actions cost per repo, gross and net side by side', viaReport('cost')],
   'cost-workflows': ['[repo]',          'which workflow spent the minutes', viaReport('cost-workflows')],
