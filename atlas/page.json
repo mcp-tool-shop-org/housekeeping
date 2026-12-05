@@ -27,54 +27,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 1,
       "assigned": 0,
-      "changed": 10,
+      "changed": 7,
       "moved": 0,
-      "parts": 5,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": ".github/workflows/ci.yml is now also read by test/atlas-cli.test.mjs and test/queue.test.mjs.",
+        "sentence": "src/schema.sql is now also read by test/wf-tag-only-paths-filter.test.mjs.",
         "subjects": [
-          ".github/workflows/ci.yml",
-          "test/atlas-cli.test.mjs",
-          "test/queue.test.mjs"
+          "src/schema.sql",
+          "test/wf-tag-only-paths-filter.test.mjs"
         ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now also read by test/queue.test.mjs.",
-        "subjects": [
-          "README.md",
-          "test/queue.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "site/package-lock.json is now also read by test/atlas-cli.test.mjs.",
-        "subjects": [
-          "site/package-lock.json",
-          "test/atlas-cli.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 1 more new writer or reader of a place.",
-        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "4 files added and 10 changed content, across 5 parts.",
+        "sentence": "1 file added and 7 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "1fa6028ace0503951704f2ce38295d191e14e38a",
-      "generatedAt": "2026-11-11T22:19:19.599Z"
+      "commit": "6d4d51b4f44f72c6ac98331314dbe5fbcf5ea7fa",
+      "generatedAt": "2026-12-05T17:16:02.451Z"
     },
     "unchanged": false
   },
@@ -82,7 +60,7 @@
     {
       "a": "src/analyze.mjs",
       "b": "src/report.mjs",
-      "either": 9,
+      "either": 10,
       "partLabels": [
         "src",
         "src"
@@ -100,9 +78,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "6d4d51b4f44f72c6ac98331314dbe5fbcf5ea7fa",
+  "commit": "e83b4230a041d77a860d1b9b86a73c4cc1bb2939",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly JavaScript (46 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
+  "derived": "6 parts, mostly JavaScript (47 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
     {
       "checks": [],
@@ -117,7 +95,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 29
+          "files": 30
         },
         {
           "boundary": "src",
@@ -151,7 +129,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 29
+          "files": 30
         },
         {
           "boundary": "src",
@@ -267,9 +245,9 @@
       "to": "src"
     }
   ],
-  "engine": "1.27.0",
+  "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T17:16:02.451Z",
+  "generatedAt": "2026-12-05T19:08:03.786Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
     "1 write and 41 reads go to a path their caller passes, not to this repository.",
@@ -300,9 +278,9 @@
   "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests.",
   "summary": "An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules.",
   "summaryFrom": "person",
-  "testFiles": 29,
+  "testFiles": 30,
   "testedBy": {
-    "src": 28
+    "src": 29
   },
   "testedCodeParts": 1,
   "unnamedWrites": 3,

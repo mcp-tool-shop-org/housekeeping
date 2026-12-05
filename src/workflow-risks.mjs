@@ -264,6 +264,23 @@ export function filterMatches(patterns, branch) {
 }
 
 /**
+ * A `push:` trigger that fires on tags alone: it declares `tags`/`tags-ignore`
+ * and neither `branches` nor `branches-ignore`, so GitHub starts it only for a
+ * tag push and never for a branch push. A bare `push:` (null, `true`, or an
+ * empty map) fires on every branch and is NOT this.
+ *
+ * Such a trigger is already narrowed by its tag patterns, so the paths rule has
+ * nothing to say about it: a `paths:` filter would stop its tag releases from
+ * firing at all -- paths is a change filter and a tag push carries no changed
+ * file it can read -- which is why a tag-only push is not an ungated push.
+ */
+export function isTagOnlyPush(push) {
+  if (push == null || push === true || typeof push !== 'object' || Array.isArray(push)) return false;
+  if ('branches' in push || 'branches-ignore' in push) return false;
+  return 'tags' in push || 'tags-ignore' in push;
+}
+
+/**
  * Can a push to `branch` start this workflow? 1, 0 or null.
  *
  * Only `branches`/`branches-ignore` filter a branch push. A push trigger that
@@ -274,9 +291,7 @@ export function filterMatches(patterns, branch) {
 export function pushAdmitsBranch(push, branch) {
   if (push == null || push === true || typeof push !== 'object' || Array.isArray(push)) return 1;
   const hasBranches = 'branches' in push, hasIgnore = 'branches-ignore' in push;
-  if (!hasBranches && !hasIgnore) {
-    return ('tags' in push || 'tags-ignore' in push) ? 0 : 1;
-  }
+  if (!hasBranches && !hasIgnore) return isTagOnlyPush(push) ? 0 : 1;
   if (hasBranches) return filterMatches(push.branches, branch);
   const ignored = filterMatches(push['branches-ignore'], branch);
   return ignored === null ? null : ignored === 1 ? 0 : 1;
