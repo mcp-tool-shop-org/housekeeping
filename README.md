@@ -21,6 +21,8 @@
   <a href="https://mcp-tool-shop-org.github.io/housekeeping/handbook/"><img src="https://img.shields.io/badge/Handbook-read-blue" alt="Handbook" /></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/mcp-tool-shop-org/housekeeping)](https://m8ven.ai/mcp/mcp-tool-shop-org/housekeeping?s=readme)
+
 One sweep collects every repository's CI status, open issues and pull requests,
 releases, version tags, workflow files, branch protection, security alerts,
 lockfiles and Actions billing into SQLite, then audits it all against written
