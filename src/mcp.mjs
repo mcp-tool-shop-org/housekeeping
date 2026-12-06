@@ -9,7 +9,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { DatabaseSync } from 'node:sqlite';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { EXIT, formatError, readOnlyQuery, structured, userError } from './errors.mjs';
 import { DATA_DIR, PACKAGE_ROOT } from './paths.mjs';
 import { HEAD_CHECKS_RED } from './analyze.mjs';
@@ -18,22 +19,19 @@ import { runQueue } from './queue.mjs';
 import { runAtlas } from './atlas-view.mjs';
 
 const DB_FILE = process.env.HK_DB || join(DATA_DIR, 'housekeeping.db');
-const VERSION = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).version;
 
-if (!existsSync(DB_FILE)) {
-  console.error(formatError(userError('NO_DATABASE', `no database at ${DB_FILE}`, 'run `hk refresh` first')));
-  process.exit(EXIT.USER);
-}
-const db = new DatabaseSync(DB_FILE, { readOnly: true });
-const sid = () => db.prepare('SELECT MAX(id) AS id FROM snapshot').get().id;
-
+// The database handle and the snapshot-id helper. They are filled in by start()
+// when this file is run as the server; left unset on import so a test (or any
+// other importer) can read the tool declarations below without a database on
+// disk -- importing must not open a file or exit the process. Every tool's run()
+// closes over these bindings and is only ever called after start() has set them.
+let db;
+let sid;
 // Meta repos are a fact about the org, read from the config exactly as the CLI
 // reads it, so hk_queue and hk_atlas leave out non-product repositories by
-// default. A malformed config must not take the server down for the other
-// tools, so it falls back to the default meta repo and says so on stderr.
+// default. The default stands until start() reads the config; a malformed config
+// must not take the server down, so start() falls back to it and says so on stderr.
 let META_REPOS = ['.github'];
-try { META_REPOS = loadConfig().metaRepos; }
-catch (e) { console.error(`[hk-mcp] ${formatError(e)} (using default metaRepos ${JSON.stringify(META_REPOS)})`); }
 
 /** Render rows as a pipe table: far cheaper in tokens than pretty-printed JSON. */
 function asTable(rows, note) {
@@ -51,9 +49,33 @@ const str = (d) => ({ type: 'string', description: d });
 const int = (d) => ({ type: 'integer', description: d });
 const bool = (d) => ({ type: 'boolean', description: d });
 
-const TOOLS = [
+// Tool annotations (the MCP `annotations` block). Every tool below is identical
+// on all four hints, and the values are the honest ones: each handler only runs
+// SELECTs against the warehouse, which start() opens read-only (`new DatabaseSync(
+// DB_FILE, { readOnly: true })`), and neither the handlers nor their helpers
+// (readOnlyQuery, runQueue, runAtlas) write a file, spawn a process, or make a
+// network call.
+//   readOnlyHint    true  - the tool modifies nothing;
+//   destructiveHint false - it performs no destructive update (moot while
+//                           readOnlyHint is true, declared so the spec default
+//                           `true` can never misrepresent these tools);
+//   idempotentHint  true  - repeated identical calls have no additional effect,
+//                           there being no effect at all;
+//   openWorldHint   false - a call touches only the local warehouse, a closed
+//                           world; GitHub was read earlier by `hk refresh`, never
+//                           live from a tool call.
+// A tool that ever writes, shells out, or reaches the network must NOT reuse this.
+const READ_ONLY = Object.freeze({
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+});
+
+export const TOOLS = [
   {
     name: 'hk_summary',
+    annotations: READ_ONLY,
     description: 'Portfolio totals for the newest snapshot: repo/issue/PR/workflow/finding counts.',
     inputSchema: { type: 'object', properties: {} },
     run: () => {
@@ -71,6 +93,7 @@ const TOOLS = [
   },
   {
     name: 'hk_findings',
+    annotations: READ_ONLY,
     description: 'Audit findings, optionally filtered. Omit all filters for counts grouped by code.',
     inputSchema: {
       type: 'object',
@@ -101,6 +124,7 @@ const TOOLS = [
   },
   {
     name: 'hk_ci',
+    annotations: READ_ONLY,
     description: 'CI health. Default lists repos whose DEFAULT BRANCH is red (the ones that matter).',
     inputSchema: {
       type: 'object',
@@ -137,6 +161,7 @@ const TOOLS = [
   },
   {
     name: 'hk_repo',
+    annotations: READ_ONLY,
     description: 'Everything known about one repo: metadata, findings, workflows, open PRs and issues.',
     inputSchema: {
       type: 'object',
@@ -158,6 +183,7 @@ const TOOLS = [
   },
   {
     name: 'hk_backlog',
+    annotations: READ_ONLY,
     description: 'Open pull requests or issues across the org, oldest first.',
     inputSchema: {
       type: 'object',
@@ -181,6 +207,7 @@ const TOOLS = [
   },
   {
     name: 'hk_health',
+    annotations: READ_ONLY,
     description: 'Per-repo health score (100 minus severity-weighted findings), worst first.',
     inputSchema: { type: 'object', properties: { limit: int('default 25') } },
     run: ({ limit = 25 }) => asTable(db.prepare(`
@@ -194,6 +221,7 @@ const TOOLS = [
   },
   {
     name: 'hk_queue',
+    annotations: READ_ONLY,
     description: 'A ranked remediation queue: every finding in the newest snapshot sorted into an '
       + 'actionable sweep lane (security-alerts, lockfile-cves, mainline-ci, atlas-rollout, '
       + 'workflow-rules, pr-backlog, repo-hygiene), grouped by repository (worst severity first) or, '
@@ -220,6 +248,7 @@ const TOOLS = [
   },
   {
     name: 'hk_atlas',
+    annotations: READ_ONLY,
     description: 'Fleet-wide Atlas rollout from the newest snapshot: the fleet target engine, how many '
       + 'active repositories carry a committed map versus none, and a breakdown by engine version. '
       + 'Set missing to list repositories with no map, behind to list maps older than the fleet engine '
@@ -244,6 +273,7 @@ const TOOLS = [
   },
   {
     name: 'hk_cost',
+    annotations: READ_ONLY,
     description: 'GitHub Actions spend. `scope` picks the grain: "repo" (the invoice, per repo), '
       + '"workflow" or "job" (computed from per-job durations). IMPORTANT: gross and net are '
       + 'different numbers. GitHub meters public repos at full price and discounts them to zero, '
@@ -303,6 +333,7 @@ const TOOLS = [
   },
   {
     name: 'hk_sql',
+    annotations: READ_ONLY,
     description: 'Read-only SQL against the warehouse. Tables: snapshot, repo, topic, language, '
       + 'issue, pull_request, release, workflow, workflow_run, file_presence, finding, collect_error, '
       + 'billing_usage, run_cost, run_cost_job, cost_reconciliation. '
@@ -318,6 +349,7 @@ const TOOLS = [
   },
   {
     name: 'hk_schema',
+    annotations: READ_ONLY,
     description: 'The warehouse schema - table and column names, for writing hk_sql queries.',
     inputSchema: { type: 'object', properties: { table: str('one table, or omit for all') } },
     run: ({ table }) => {
@@ -333,28 +365,63 @@ const TOOLS = [
   },
 ];
 
-const server = new Server(
-  { name: 'housekeeping', version: VERSION },
-  { capabilities: { tools: {} } },
-);
+/**
+ * The `tools/list` response: each tool's name, description, inputSchema and its
+ * four-hint `annotations` block. One source of truth, used by the server's
+ * ListTools handler and by the tests, so the two can never disagree about what
+ * the server advertises.
+ */
+export function listToolsResult(tools = TOOLS) {
+  return {
+    tools: tools.map((t) => ({
+      name: t.name,
+      description: t.description,
+      inputSchema: t.inputSchema,
+      annotations: t.annotations,
+    })),
+  };
+}
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
-}));
-
-server.setRequestHandler(CallToolRequestSchema, async (req) => {
-  const tool = TOOLS.find(t => t.name === req.params.name);
-  // Every failure is a structured result: { code, message, hint, retryable }.
-  // A bad argument or a failing query must never take the server down, and a
-  // stack trace is never sent to the caller.
-  const fail = e => ({ isError: true, content: [{ type: 'text', text: JSON.stringify(structured(e)) }] });
-  if (!tool) return fail(userError('UNKNOWN_TOOL', `unknown tool "${req.params.name}"`, `tools: ${TOOLS.map(t => t.name).join(', ')}`));
-  try {
-    return { content: [{ type: 'text', text: tool.run(req.params.arguments ?? {}) }] };
-  } catch (e) {
-    return fail(e);
+// Open the warehouse read-only, wire the two request handlers, serve over stdio.
+// Only called when this file is run directly (the `hk-mcp` bin, `node src/mcp.mjs`),
+// never on import -- that is what keeps the module testable without a database.
+async function start() {
+  if (!existsSync(DB_FILE)) {
+    console.error(formatError(userError('NO_DATABASE', `no database at ${DB_FILE}`, 'run `hk refresh` first')));
+    process.exit(EXIT.USER);
   }
-});
+  db = new DatabaseSync(DB_FILE, { readOnly: true });
+  sid = () => db.prepare('SELECT MAX(id) AS id FROM snapshot').get().id;
+  try { META_REPOS = loadConfig().metaRepos; }
+  catch (e) { console.error(`[hk-mcp] ${formatError(e)} (using default metaRepos ${JSON.stringify(META_REPOS)})`); }
 
-await server.connect(new StdioServerTransport());
-console.error(`[hk-mcp] serving ${TOOLS.length} tools from ${DB_FILE}`);
+  const version = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')).version;
+  const server = new Server(
+    { name: 'housekeeping', version },
+    { capabilities: { tools: {} } },
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => listToolsResult(TOOLS));
+
+  server.setRequestHandler(CallToolRequestSchema, async (req) => {
+    const tool = TOOLS.find(t => t.name === req.params.name);
+    // Every failure is a structured result: { code, message, hint, retryable }.
+    // A bad argument or a failing query must never take the server down, and a
+    // stack trace is never sent to the caller.
+    const fail = e => ({ isError: true, content: [{ type: 'text', text: JSON.stringify(structured(e)) }] });
+    if (!tool) return fail(userError('UNKNOWN_TOOL', `unknown tool "${req.params.name}"`, `tools: ${TOOLS.map(t => t.name).join(', ')}`));
+    try {
+      return { content: [{ type: 'text', text: tool.run(req.params.arguments ?? {}) }] };
+    } catch (e) {
+      return fail(e);
+    }
+  });
+
+  await server.connect(new StdioServerTransport());
+  console.error(`[hk-mcp] serving ${TOOLS.length} tools from ${DB_FILE}`);
+}
+
+// Run as the server only when invoked directly, the same guard scripts/export-public.mjs
+// uses, so importing this module has no side effects.
+const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) await start();

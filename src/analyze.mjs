@@ -512,7 +512,7 @@ export function classifyRequiredChecks({ required, observedNames, declaredJobs }
 
   const stale = required
     .filter(c => !universe.has(c))
-    .filter(c => observedBases.has(base(c)) || !jobs.has(base(c)));
+    .filter(c => !jobs.has(c) && (observedBases.has(base(c)) || !jobs.has(base(c))));
   const staleSet = new Set(stale);
   // Everything not proven dead. A stale context is absent from every PR by
   // definition, so leaving it in `live` would bill one defect twice under two
