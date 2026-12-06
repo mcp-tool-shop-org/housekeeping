@@ -3,6 +3,12 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.2] - 2026-12-06
+
+### Fixed
+- Added explicit 4-hint `READ_ONLY` `ToolAnnotations` (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`) across all 11 `hk` MCP tools (#19).
+- Preserved literal job names containing parenthesized suffixes during `classifyRequiredChecks` analysis, and added M8ven Live Score badge.
+
 ## [1.6.1] - 2026-12-05
 
 ### Fixed
