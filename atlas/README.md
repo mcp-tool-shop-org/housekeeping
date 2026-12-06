@@ -1,17 +1,16 @@
 # housekeeping: how it works
 
-Mapped at 2026-12-05 from commit e83b423 by Atlas 1.28.0.
+Mapped at 2026-12-06 from commit 4b7e3be by Atlas 1.28.0.
 
 ## What this is
 
 An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules. (written by a person)
 
-6 parts, mostly JavaScript (47 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
+6 parts, mostly JavaScript (48 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-12-05 (6d4d51b)
+## What changed since 2026-12-05 (e83b423)
 
-- src/schema.sql is now also read by test/wf-tag-only-paths-filter.test.mjs.
-- 1 file added and 7 changed content, across 4 parts.
+Nothing structural changed since 2026-12-05; 1 file added and 4 changed content.
 
 ## What comes in
 
@@ -24,7 +23,7 @@ An operational-health warehouse for a GitHub organization: one sweep into SQLite
 ## What happens through CI
 
 1. The workflow runs test/ in test.
-2. That reaches src (14 files).
+2. That reaches src (15 files).
 
 ## Who reads the results
 

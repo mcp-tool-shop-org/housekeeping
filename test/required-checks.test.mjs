@@ -148,6 +148,26 @@ test('nested parentheses in a cell value do not confuse the base name', () => {
   assert.deepEqual(stale, ['test (20, macos-latest)']);
 });
 
+test('a literal job name containing parentheses is not treated as a dropped matrix cell', () => {
+  // Regression for mcp-tool-shop-org/.github: job named "Scan Org Repos (Cross-Repo)"
+  // runs only on pull_request and matches verbatim in declaredJobs.
+  const { stale, live } = classifyRequiredChecks({
+    required: ['Check Org Standards', 'Scan Org Repos (Cross-Repo)'],
+    observedNames: ['Check Org Standards'],
+    declaredJobs: ['Check Org Standards', 'Scan Org Repos (Cross-Repo)'],
+  });
+  assert.deepEqual(stale, []);
+  assert.deepEqual(live, ['Check Org Standards', 'Scan Org Repos (Cross-Repo)']);
+
+  // Dropped matrix cell and deleted job still register as stale:
+  const mixed = classifyRequiredChecks({
+    required: ['test (3.11)', 'removed-job'],
+    observedNames: ['test (3.12)'],
+    declaredJobs: ['test', 'other-job'],
+  });
+  assert.deepEqual(mixed.stale, ['test (3.11)', 'removed-job']);
+});
+
 // gatedPrs — which PRs a live required check never reached. Measured
 // 2026-09-30: eight repos carried CI_REQUIRED_CHECK_GATED although every
 // blocked PR in them was conflicting, so no pull_request workflow had run.

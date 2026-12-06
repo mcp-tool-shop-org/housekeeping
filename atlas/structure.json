@@ -72,7 +72,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "d063ffd725d59c9a14ac419a03b72d774b2ac1d71e48aab79d9229a721e23428",
+          "hash": "d3de04bc0c68988ea26f45fa2c103f52247ea77a599b4067b1a22459537e24a6",
           "path": "README.md"
         },
         {
@@ -505,7 +505,7 @@
               "line": 672
             }
           ],
-          "hash": "c68de31a707d6dee0c6f7a1f651acc020ecf75f7bb5f60132cda3d6c051f70ae",
+          "hash": "0590e3a7d92393b97e9e3bc591ea487f04b81f4b810fe2dedde75abbd1071b02",
           "importsFiles": [
             "src/config.mjs",
             "src/load.mjs"
@@ -3748,19 +3748,24 @@
           ]
         },
         {
-          "entry": "str",
+          "entry": "start",
           "entryRule": 1,
+          "exports": [
+            "listToolsResult"
+          ],
           "failurePaths": [
             {
+              "in": "start",
               "kind": "catch",
-              "line": 36
+              "line": 396
             },
             {
+              "in": "start",
               "kind": "catch",
-              "line": 354
+              "line": 415
             }
           ],
-          "hash": "ab375bef5306fa946c85f4926043fed0111ea72de23f09ac258b2004ffba59dc",
+          "hash": "2b4e42f81cce1b2801a85a5059ef2f5cb2dd736e08d640b3bac174bf1b66e937",
           "importNames": [
             {
               "form": "import",
@@ -3802,14 +3807,6 @@
               "typeOnly": false
             }
           ],
-          "importOrder": [
-            "src/errors.mjs",
-            "src/paths.mjs",
-            "src/analyze.mjs",
-            "src/config.mjs",
-            "src/queue.mjs",
-            "src/atlas-view.mjs"
-          ],
           "importsFiles": [
             "src/analyze.mjs",
             "src/atlas-view.mjs",
@@ -3825,14 +3822,72 @@
             }
           ],
           "path": "src/mcp.mjs",
-          "sequences": []
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 390,
+                  "name": "userError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "line": 390,
+                  "name": "formatError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "inner": [
+                    {
+                      "line": 31,
+                      "name": "userError",
+                      "target": {
+                        "file": "src/errors.mjs"
+                      },
+                      "via": "invalid"
+                    }
+                  ],
+                  "line": 395,
+                  "name": "loadConfig",
+                  "target": {
+                    "file": "src/config.mjs"
+                  }
+                },
+                {
+                  "line": 396,
+                  "name": "formatError",
+                  "target": {
+                    "file": "src/errors.mjs"
+                  }
+                },
+                {
+                  "line": 398,
+                  "name": "PACKAGE_ROOT",
+                  "passed": true,
+                  "target": {
+                    "file": "src/paths.mjs"
+                  }
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "start"
+            }
+          ]
         },
         {
+          "entry": "workDir",
+          "entryRule": 1,
           "exports": [
             "workDir"
           ],
           "hash": "0f23a2f1f73b477c39e7a005e91053f75a376820a95d3de1d55a52e98277d764",
-          "path": "src/paths.mjs"
+          "path": "src/paths.mjs",
+          "sequences": []
         },
         {
           "entry": "collectQueue",
@@ -4161,7 +4216,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 29,
+      "testedBy": 30,
       "unresolvedSites": 0
     },
     {
@@ -4457,6 +4512,14 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "3843efad90ba9cfb8c8b9b3d21df6b1a7348829b6aea55797042cefc85980a8a",
+          "importsFiles": [
+            "src/mcp.mjs"
+          ],
+          "path": "test/mcp.test.mjs",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "35c163d4994dfb0a4b53cfe3ad778fe7d9dc989ba009a4293ac5c1f0e3b74548",
           "importsFiles": [
             "src/paths.mjs"
@@ -4516,7 +4579,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "fa02b6deecea6fed102d6d88723acb815da01078c95b93d2b9021b01fe3901cb",
+          "hash": "10c84d7ef68ccb0cc3c04f43525d86f980fd0a12e90374e4c73add0b09cc73a1",
           "importsFiles": [
             "src/analyze.mjs"
           ],
@@ -4670,7 +4733,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 30
+          "files": 31
         },
         {
           "boundary": "src",
@@ -4679,7 +4742,7 @@
             "file": "src/cost.mjs",
             "from": "test/actions-cost.test.mjs"
           },
-          "files": 14
+          "files": 15
         }
       ],
       "readers": [],
@@ -4707,7 +4770,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 30,
+          "files": 31,
           "job": "test",
           "runner": "node --test",
           "step": "3",
@@ -5019,7 +5082,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 30
+          "files": 31
         },
         {
           "boundary": "src",
@@ -5028,7 +5091,7 @@
             "file": "src/cost.mjs",
             "from": "test/actions-cost.test.mjs"
           },
-          "files": 14
+          "files": 15
         }
       ],
       "readers": [],
@@ -5056,7 +5119,7 @@
       "stages": [],
       "tests": [
         {
-          "files": 30,
+          "files": 31,
           "job": "publish",
           "runner": "node --test",
           "step": "5",
@@ -5177,8 +5240,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "e83b4230a041d77a860d1b9b86a73c4cc1bb2939",
-    "tracked": 91
+    "commit": "4b7e3beb4bd7877aef2e2432b524723ecc1b3f90",
+    "tracked": 92
   },
   "landings": [
     {
@@ -5631,6 +5694,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 30,
+  "testFiles": 31,
   "unassigned": []
 }
