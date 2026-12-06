@@ -27,50 +27,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 4,
+      "changed": 3,
       "moved": 0,
-      "parts": 3,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-05; 1 file added and 4 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-06; 3 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "e83b4230a041d77a860d1b9b86a73c4cc1bb2939",
-      "generatedAt": "2026-12-05T19:08:03.786Z"
+      "commit": "4b7e3beb4bd7877aef2e2432b524723ecc1b3f90",
+      "generatedAt": "2026-12-06T05:31:24.287Z"
     },
     "unchanged": true
   },
-  "changesTogether": [
-    {
-      "a": "src/analyze.mjs",
-      "b": "src/report.mjs",
-      "either": 10,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 5
-    }
-  ],
+  "changesTogether": [],
   "changesTogetherNote": [
-    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "4b7e3beb4bd7877aef2e2432b524723ecc1b3f90",
+  "commit": "a4d9f2a79a95ee9af5b25eb36c300248d4825bb9",
   "defaultBranch": "main",
   "derived": "6 parts, mostly JavaScript (48 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
@@ -239,7 +222,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-06T05:31:24.287Z",
+  "generatedAt": "2026-12-06T07:53:33.200Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
     "1 write and 41 reads go to a path their caller passes, not to this repository.",
