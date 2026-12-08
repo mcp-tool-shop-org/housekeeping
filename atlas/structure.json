@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "53e0e3f7db0926d4443d60964320014a384a72cdad14819ba5dc7972f25f2085",
+          "hash": "581d278b4449324b62a6c255c72e1fea88786cd260aa2aaa0282fa48eb8f1cff",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "04abbf97d01a227f33e6e97aa2c5297f4ff48567562ca2159522bc9e83f37154",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "3b0b6f321adacfcf28811e4e5cfb582088110018cf95f67d81bdc14ca00a3226",
+          "hash": "f77014fcd2639982bec64a5e51be5c4234722cecd970f173d74489668603f257",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "2d2c7948b585db37e0f8484f567d74afc78159d4b4b18daf5cab1ae98341a853",
+          "hash": "31144aed805fda43d5b31d9e7258338fa4380dc4e4f055e2f47763dc3c4d5272",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "e43c0ebc2ffdc79a5d85ad3a83da79f1e95f9aa927d987025adac80b48378af3",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -48,6 +56,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "4786b9e585d1b228154a8d8f93679bf4ee0ea4b702ccf93fce8d04c1b8abc0ea",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
@@ -72,7 +84,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "d3de04bc0c68988ea26f45fa2c103f52247ea77a599b4067b1a22459537e24a6",
+          "hash": "afd7c431784db1c49d402537ac14a5a090aced61c872cde1a171ab55e16b05c8",
           "path": "README.md"
         },
         {
@@ -88,12 +100,52 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "c28f4a9b3e49e9734cf96462f8e8d0750a5cc0596756e6da26ae74b235c4e402",
+          "hash": "2a6caba71c8438a1777bb5b9e2e0b33f56c0b313953c101f95cd06a1f4faf391",
           "path": "SECURITY.md"
         },
         {
           "hash": "7d7c8a3c6babaec88022f57296037814a453e5464a4eb89018f925906ae5a28e",
           "path": "SHIP_GATE.md"
+        },
+        {
+          "hash": "eedf5f65ea1797d8e6fc2c62e4bb36203b24211ee696d4658eebec3125f6ff78",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40eslint/js",
+              "specifier": "@eslint/js",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/globals",
+              "specifier": "globals",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40eslint/js"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/globals"
+            }
+          ],
+          "path": "eslint.config.mjs"
         },
         {
           "hash": "7be830837934456d373a19897074f5067c4a6a4e41f85d4527c730358a710501",
@@ -104,11 +156,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "0a9ffe87ebf4c2eff2dce336c1a3c68e1fba4391ad3c49fe67272d320f5aeae5",
+          "hash": "dbcbea9c5e6124ead56fbe007c0455b8fc5c930b9b67009a87d3d0a0aa9bc95f",
           "path": "package-lock.json"
         },
         {
-          "hash": "cc961a81fcecd2bb119ad8322a791eb22ebb8acd1647d210b9412799f176098f",
+          "hash": "29da74fddfc3fe3b6fd6ae6b022a4026e5a1800e788bc72b823b7403b4a62d0d",
           "path": "package.json"
         }
       ],
@@ -497,32 +549,65 @@
             {
               "in": "parse",
               "kind": "catch",
-              "line": 452
+              "line": 450
             },
             {
               "in": "analyze",
               "kind": "catch",
-              "line": 672
+              "line": 670
             }
           ],
-          "hash": "0590e3a7d92393b97e9e3bc591ea487f04b81f4b810fe2dedde75abbd1071b02",
+          "hash": "20d4b850718abbf534b20174d68e1437c020c5bd3fc3e60fd69b6f8eebd83017",
           "importsFiles": [
             "src/config.mjs",
-            "src/load.mjs"
+            "src/load.mjs",
+            "src/workflow-risks.mjs"
           ],
           "path": "src/analyze.mjs",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 304,
+                  "line": 203,
+                  "name": "matchGlob",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "deploymentPatternMatches"
+            },
+            {
+              "calls": [
+                {
+                  "branch": "env.policy === 'custom'",
+                  "line": 203,
+                  "name": "matchGlob",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  },
+                  "via": "deploymentPatternMatches"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "environmentAdmitsBranch"
+            },
+            {
+              "calls": [
+                {
+                  "line": 302,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 313,
+                  "line": 311,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -537,12 +622,12 @@
             {
               "calls": [
                 {
-                  "line": 326,
+                  "line": 324,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 304,
+                  "line": 302,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -550,7 +635,7 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 313,
+                  "line": 311,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -566,14 +651,14 @@
             {
               "calls": [
                 {
-                  "line": 340,
+                  "line": 338,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 341,
+                  "line": 339,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -588,14 +673,14 @@
             {
               "calls": [
                 {
-                  "line": 388,
+                  "line": 386,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 341,
+                  "line": 339,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -611,14 +696,14 @@
             {
               "calls": [
                 {
-                  "line": 446,
+                  "line": 444,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 449,
+                  "line": 447,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -633,19 +718,19 @@
             {
               "calls": [
                 {
-                  "line": 572,
+                  "line": 570,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.mjs"
                   }
                 },
                 {
-                  "line": 578,
+                  "line": 576,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 304,
+                  "line": 302,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -653,7 +738,7 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 313,
+                  "line": 311,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -661,12 +746,21 @@
                   "via": "fleetPin"
                 },
                 {
-                  "line": 653,
+                  "line": 651,
                   "name": "prepare",
                   "target": null
                 },
                 {
-                  "line": 388,
+                  "branch": "env.policy === 'custom'",
+                  "line": 203,
+                  "name": "matchGlob",
+                  "target": {
+                    "file": "src/workflow-risks.mjs"
+                  },
+                  "via": "deploymentPatternMatches"
+                },
+                {
+                  "line": 386,
                   "name": "parseSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -674,7 +768,7 @@
                   "via": "atlasMapFindings"
                 },
                 {
-                  "line": 341,
+                  "line": 339,
                   "name": "compareSemver",
                   "target": {
                     "file": "src/load.mjs"
@@ -682,14 +776,14 @@
                   "via": "isOlder"
                 },
                 {
-                  "line": 1314,
+                  "line": 1312,
                   "name": "rangeAdmits039",
                   "target": {
                     "file": "src/load.mjs"
                   }
                 },
                 {
-                  "line": 1441,
+                  "line": 1439,
                   "name": "prepare",
                   "target": null
                 }
@@ -702,7 +796,7 @@
             {
               "calls": [
                 {
-                  "line": 1446,
+                  "line": 1444,
                   "name": "prepare",
                   "target": null
                 }
@@ -1684,140 +1778,140 @@
             {
               "in": "latestSnapshotOnDisk",
               "kind": "catch",
-              "line": 176
+              "line": 178
             },
             {
               "in": "recordSweep",
               "kind": "catch",
-              "line": 186
+              "line": 188
             },
             {
               "in": "recordingFailure",
               "kind": "catch",
-              "line": 208
+              "line": 210
             },
             {
               "in": "recordingFailure",
               "kind": "throw",
-              "line": 214
+              "line": 216
             },
             {
               "in": "collectRepos",
               "kind": "catch",
-              "line": 231
+              "line": 233
             },
             {
               "in": "collectRepos",
               "kind": "throw",
-              "line": 232
+              "line": 234
             },
             {
               "in": "collectRepos",
               "kind": "throw",
-              "line": 238
+              "line": 240
             },
             {
               "in": "backfillDefaultBranchRuns",
               "kind": "catch",
-              "line": 323
+              "line": 325
             },
             {
               "in": "deployNeeds",
               "kind": "catch",
-              "line": 425
+              "line": 427
             },
             {
               "in": "readAtlasCache",
               "kind": "catch",
-              "line": 614
+              "line": 616
             },
             {
               "in": "atlasFleetVersion",
               "kind": "catch",
-              "line": 631
+              "line": 633
             },
             {
               "in": "collectAtlasMaps",
               "kind": "catch",
-              "line": 673
+              "line": 675
             },
             {
               "in": "collectAtlasMaps",
               "kind": "catch",
-              "line": 680
+              "line": 682
             },
             {
               "in": "refreshMergeable",
               "kind": "catch",
-              "line": 749
+              "line": 751
             },
             {
               "in": "collectSecurity",
               "kind": "catch",
-              "line": 794
+              "line": 796
             },
             {
               "in": "collectSecurity",
               "kind": "catch",
-              "line": 811
+              "line": 813
             },
             {
               "in": "collectBranches",
               "kind": "throw",
-              "line": 860
+              "line": 862
             },
             {
               "in": "collectBranches",
               "kind": "catch",
-              "line": 877
+              "line": 879
             },
             {
               "in": "readPackageMapCache",
               "kind": "catch",
-              "line": 904
+              "line": 906
             },
             {
               "in": "auditPackageMap",
               "kind": "throw",
-              "line": 913
+              "line": 915
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 927
+              "line": 929
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 957
+              "line": 959
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 967
+              "line": 969
             },
             {
               "in": "collectBilling",
               "kind": "catch",
-              "line": 1001
+              "line": 1003
             },
             {
               "in": "readRunCostCache",
               "kind": "catch",
-              "line": 1021
+              "line": 1023
             },
             {
               "in": "collectRunCosts",
               "kind": "catch",
-              "line": 1130
+              "line": 1132
             },
             {
               "in": "sweep",
               "kind": "catch",
-              "line": 1226
+              "line": 1228
             }
           ],
-          "hash": "f3ebe90d4fbbb0fc9ed0f7863ad14d5e1263e6fa153a32c29e9eaa6f00497f8e",
+          "hash": "2d4f4f4364dbcfaa9f4bdccf59c62454524a268ff3488da5506ab1c5781f4824",
           "importNames": [
             {
               "form": "import",
@@ -1884,14 +1978,14 @@
             {
               "calls": [
                 {
-                  "line": 230,
+                  "line": 232,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 232,
+                  "line": 234,
                   "name": "looksTransient",
                   "target": {
                     "file": "src/gh.mjs"
@@ -1914,7 +2008,7 @@
             {
               "calls": [
                 {
-                  "line": 270,
+                  "line": 272,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -1937,7 +2031,7 @@
             {
               "calls": [
                 {
-                  "line": 318,
+                  "line": 320,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -1952,14 +2046,14 @@
             {
               "calls": [
                 {
-                  "line": 331,
+                  "line": 333,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 332,
+                  "line": 334,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -1982,7 +2076,7 @@
             {
               "calls": [
                 {
-                  "line": 400,
+                  "line": 402,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2005,14 +2099,14 @@
             {
               "calls": [
                 {
-                  "line": 429,
+                  "line": 431,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 431,
+                  "line": 433,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2027,7 +2121,7 @@
             {
               "calls": [
                 {
-                  "line": 429,
+                  "line": 431,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2035,7 +2129,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 431,
+                  "line": 433,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2043,7 +2137,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 474,
+                  "line": 476,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2066,7 +2160,7 @@
             {
               "calls": [
                 {
-                  "line": 656,
+                  "line": 658,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2089,7 +2183,7 @@
             {
               "calls": [
                 {
-                  "line": 696,
+                  "line": 698,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2120,7 +2214,7 @@
                   "via": "log"
                 },
                 {
-                  "line": 748,
+                  "line": 750,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2135,7 +2229,7 @@
             {
               "calls": [
                 {
-                  "line": 778,
+                  "line": 780,
                   "name": "restPaged",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2150,21 +2244,21 @@
                   "via": "log"
                 },
                 {
-                  "line": 801,
+                  "line": 803,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 806,
+                  "line": 808,
                   "name": "restStatus",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 809,
+                  "line": 811,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2179,7 +2273,7 @@
             {
               "calls": [
                 {
-                  "line": 853,
+                  "line": 855,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2202,49 +2296,49 @@
             {
               "calls": [
                 {
-                  "line": 923,
+                  "line": 925,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 926,
+                  "line": 928,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 931,
+                  "line": 933,
                   "name": "lockfilePathsFromTree",
                   "target": {
                     "file": "src/lockfile.mjs"
                   }
                 },
                 {
-                  "line": 938,
+                  "line": 940,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 942,
+                  "line": 944,
                   "name": "readLockfile",
                   "target": {
                     "file": "src/lockfile.mjs"
                   }
                 },
                 {
-                  "line": 949,
+                  "line": 951,
                   "name": "advisoriesFromBulk",
                   "target": {
                     "file": "src/lockfile.mjs"
                   }
                 },
                 {
-                  "line": 954,
+                  "line": 956,
                   "name": "countBySeverity",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2267,17 +2361,17 @@
             {
               "calls": [
                 {
-                  "line": 986,
+                  "line": 988,
                   "name": "getUTCFullYear",
                   "target": null
                 },
                 {
-                  "line": 986,
+                  "line": 988,
                   "name": "getUTCMonth",
                   "target": null
                 },
                 {
-                  "line": 988,
+                  "line": 990,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2309,42 +2403,42 @@
                   "via": "log"
                 },
                 {
-                  "line": 1048,
+                  "line": 1050,
                   "name": "ratesFromUsage",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1049,
+                  "line": 1051,
                   "name": "withFallback",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1070,
+                  "line": 1072,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 1073,
+                  "line": 1075,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 1105,
+                  "line": 1107,
                   "name": "priceRun",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1118,
+                  "line": 1120,
                   "name": "runnerClass",
                   "target": {
                     "file": "src/cost.mjs"
@@ -2359,7 +2453,7 @@
             {
               "calls": [
                 {
-                  "line": 1157,
+                  "line": 1159,
                   "name": "whoami",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2375,7 +2469,7 @@
                   "via": "log"
                 },
                 {
-                  "line": 230,
+                  "line": 232,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2383,7 +2477,7 @@
                   "via": "collectRepos"
                 },
                 {
-                  "line": 232,
+                  "line": 234,
                   "name": "looksTransient",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2391,7 +2485,7 @@
                   "via": "collectRepos"
                 },
                 {
-                  "line": 748,
+                  "line": 750,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2399,7 +2493,7 @@
                   "via": "refreshMergeable"
                 },
                 {
-                  "line": 331,
+                  "line": 333,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2407,7 +2501,7 @@
                   "via": "collectRuns"
                 },
                 {
-                  "line": 332,
+                  "line": 334,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2415,7 +2509,7 @@
                   "via": "collectRuns"
                 },
                 {
-                  "line": 400,
+                  "line": 402,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2423,7 +2517,7 @@
                   "via": "collectFailedSteps"
                 },
                 {
-                  "line": 429,
+                  "line": 431,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2431,7 +2525,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 431,
+                  "line": 433,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2439,7 +2533,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 474,
+                  "line": 476,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2447,7 +2541,7 @@
                   "via": "collectDeploySettings"
                 },
                 {
-                  "line": 778,
+                  "line": 780,
                   "name": "restPaged",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2455,7 +2549,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 801,
+                  "line": 803,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2463,7 +2557,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 806,
+                  "line": 808,
                   "name": "restStatus",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2471,7 +2565,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 809,
+                  "line": 811,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2479,7 +2573,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 853,
+                  "line": 855,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2487,7 +2581,7 @@
                   "via": "collectBranches"
                 },
                 {
-                  "line": 926,
+                  "line": 928,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2495,7 +2589,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 931,
+                  "line": 933,
                   "name": "lockfilePathsFromTree",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2503,7 +2597,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 938,
+                  "line": 940,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2511,7 +2605,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 942,
+                  "line": 944,
                   "name": "readLockfile",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2519,7 +2613,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 949,
+                  "line": 951,
                   "name": "advisoriesFromBulk",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2527,7 +2621,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 954,
+                  "line": 956,
                   "name": "countBySeverity",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2535,7 +2629,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 656,
+                  "line": 658,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2543,7 +2637,7 @@
                   "via": "collectAtlasMaps"
                 },
                 {
-                  "line": 986,
+                  "line": 988,
                   "name": "getUTCFullYear",
                   "target": null,
                   "via": "collectBilling"
@@ -2558,7 +2652,7 @@
             {
               "calls": [
                 {
-                  "line": 1157,
+                  "line": 1159,
                   "name": "whoami",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2573,7 +2667,7 @@
                   "via": "log"
                 },
                 {
-                  "line": 230,
+                  "line": 232,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2581,7 +2675,7 @@
                   "via": "collectRepos"
                 },
                 {
-                  "line": 232,
+                  "line": 234,
                   "name": "looksTransient",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2589,7 +2683,7 @@
                   "via": "collectRepos"
                 },
                 {
-                  "line": 748,
+                  "line": 750,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2597,7 +2691,7 @@
                   "via": "refreshMergeable"
                 },
                 {
-                  "line": 331,
+                  "line": 333,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2605,7 +2699,7 @@
                   "via": "collectRuns"
                 },
                 {
-                  "line": 332,
+                  "line": 334,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2613,7 +2707,7 @@
                   "via": "collectRuns"
                 },
                 {
-                  "line": 400,
+                  "line": 402,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2621,7 +2715,7 @@
                   "via": "collectFailedSteps"
                 },
                 {
-                  "line": 429,
+                  "line": 431,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2629,7 +2723,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 431,
+                  "line": 433,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2637,7 +2731,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 474,
+                  "line": 476,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2645,7 +2739,7 @@
                   "via": "collectDeploySettings"
                 },
                 {
-                  "line": 778,
+                  "line": 780,
                   "name": "restPaged",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2653,7 +2747,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 801,
+                  "line": 803,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2661,7 +2755,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 806,
+                  "line": 808,
                   "name": "restStatus",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2669,7 +2763,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 809,
+                  "line": 811,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2677,7 +2771,7 @@
                   "via": "collectSecurity"
                 },
                 {
-                  "line": 853,
+                  "line": 855,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2685,7 +2779,7 @@
                   "via": "collectBranches"
                 },
                 {
-                  "line": 926,
+                  "line": 928,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2693,7 +2787,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 931,
+                  "line": 933,
                   "name": "lockfilePathsFromTree",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2701,7 +2795,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 938,
+                  "line": 940,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2709,7 +2803,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 942,
+                  "line": 944,
                   "name": "readLockfile",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2717,7 +2811,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 949,
+                  "line": 951,
                   "name": "advisoriesFromBulk",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2725,7 +2819,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 954,
+                  "line": 956,
                   "name": "countBySeverity",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2733,7 +2827,7 @@
                   "via": "collectLockfiles"
                 },
                 {
-                  "line": 656,
+                  "line": 658,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
@@ -2741,7 +2835,7 @@
                   "via": "collectAtlasMaps"
                 },
                 {
-                  "line": 986,
+                  "line": 988,
                   "name": "getUTCFullYear",
                   "target": null,
                   "via": "collectBilling"
@@ -3614,10 +3708,10 @@
             {
               "in": "readLockfile",
               "kind": "throw",
-              "line": 265
+              "line": 280
             }
           ],
-          "hash": "499ed8bc0f4060d837f1d2649e0cbe8e979e17925e5d7fc17853bee48023644b",
+          "hash": "b5ebfdb515b2ffbb26812a47f4d7f3ab3bc657732d1a5d60f1d409c1723bf794",
           "path": "src/lockfile.mjs"
         },
         {
@@ -3915,7 +4009,7 @@
               "line": 136
             }
           ],
-          "hash": "8c3bbbf1068d08a9cdecd1fbaa36b7b68aa75539b54efc08871ff1ad5e602e5d",
+          "hash": "28fe2d3bbd9d5b7e4d9c41e879a753417e2863fa4d80f0e104efb7d32f957e90",
           "importsFiles": [
             "src/analyze.mjs",
             "src/errors.mjs"
@@ -3960,6 +4054,14 @@
                   "line": 141,
                   "name": "prepare",
                   "target": null
+                },
+                {
+                  "line": 174,
+                  "name": "SEV_WEIGHT",
+                  "passed": true,
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  }
                 }
               ],
               "exported": true,
@@ -4009,6 +4111,15 @@
                   "line": 141,
                   "name": "prepare",
                   "target": null,
+                  "via": "collectQueue"
+                },
+                {
+                  "line": 174,
+                  "name": "SEV_WEIGHT",
+                  "passed": true,
+                  "target": {
+                    "file": "src/analyze.mjs"
+                  },
                   "via": "collectQueue"
                 }
               ],
@@ -4159,6 +4270,7 @@
             "isTagOnlyPush",
             "jobEnvironment",
             "jobRunsOnDefaultBranch",
+            "matchGlob",
             "pagesDeployJobs",
             "prCreateWithDefaultToken",
             "pushAdmitsBranch",
@@ -4167,7 +4279,7 @@
             "skipsWhenPrivate",
             "stepDisplayName"
           ],
-          "hash": "fc86b6b2ca5063f0e2d0da49ebfaa9c2820ceb6ee81c06f5f814338b41781c65",
+          "hash": "fa48c66148c37cf7f23f0992679bb9bbbc7d4b90836759905d9640e983717a52",
           "path": "src/workflow-risks.mjs"
         }
       ],
@@ -4216,7 +4328,7 @@
       "testRunners": [
         "node --test"
       ],
-      "testedBy": 30,
+      "testedBy": 31,
       "unresolvedSites": 0
     },
     {
@@ -4485,6 +4597,71 @@
           "testFramework": "node --test"
         },
         {
+          "hash": "262d206ec099ab83368ff2143cc7e36bb471b75f864e36ae0db44bfdfdd93766",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "parse"
+                }
+              ],
+              "purl": "pkg:npm/yaml",
+              "specifier": "yaml",
+              "typeOnly": false
+            }
+          ],
+          "importOrder": [
+            "src/config.mjs",
+            "src/errors.mjs",
+            "src/lockfile.mjs",
+            "src/workflow-risks.mjs",
+            "src/analyze.mjs",
+            "src/load.mjs",
+            "src/collect.mjs",
+            "src/queue.mjs",
+            "src/cost.mjs",
+            "src/paths.mjs"
+          ],
+          "importsFiles": [
+            "src/analyze.mjs",
+            "src/collect.mjs",
+            "src/config.mjs",
+            "src/cost.mjs",
+            "src/errors.mjs",
+            "src/load.mjs",
+            "src/lockfile.mjs",
+            "src/paths.mjs",
+            "src/queue.mjs",
+            "src/workflow-risks.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/yaml"
+            }
+          ],
+          "path": "test/fuzz/fuzz.property.test.js",
+          "testFramework": "node --test"
+        },
+        {
           "hash": "a0c47bd1384cb79d58de76cde4838730f5b8c7e637c3420344990653cc76e84a",
           "importsFiles": [
             "src/load.mjs"
@@ -4556,7 +4733,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "c43a1a063a4394d70f79fc6fe162ee07bf2a283d57a3ed0a9d0e96a09f65322e",
+          "hash": "bf73e90c90c60b2622a8cca9efc4e72dc418ff43997a34cac326b6e777ab7471",
           "importOrder": [
             "src/load.mjs",
             "src/analyze.mjs",
@@ -4654,7 +4831,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 3,
       "commands": [
         {
           "dir": "",
@@ -4670,7 +4847,15 @@
           "programs": [
             "npm"
           ],
-          "step": "3"
+          "step": "Lint (zero warnings)"
+        },
+        {
+          "dir": "",
+          "job": "test",
+          "programs": [
+            "npm"
+          ],
+          "step": "4"
         },
         {
           "dir": "",
@@ -4731,31 +4916,241 @@
       "pushes": false,
       "reach": [
         {
-          "boundary": "test",
+          "boundary": "root",
           "depth": 0,
-          "files": 31
+          "files": 1
         },
         {
           "boundary": "src",
-          "depth": 1,
-          "enters": {
-            "file": "src/cost.mjs",
-            "from": "test/actions-cost.test.mjs"
-          },
-          "files": 15
+          "depth": 0,
+          "files": 16
+        },
+        {
+          "boundary": "test",
+          "depth": 0,
+          "files": 32
         }
       ],
       "readers": [],
       "runs": [
         {
+          "job": "test",
+          "matched": true,
+          "path": "eslint.config.mjs",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "directory": true,
+          "job": "test",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
           "directory": true,
           "job": "test",
           "matched": true,
           "path": "test/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/actions-cost.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/atlas-cli.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/atlas-map.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/atlas-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/audit-gate.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/branches.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/checker-invoked.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/ci-failing.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/cli.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/config.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/cost-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/deploy-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/deploy-settings.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/door-findings.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/errors.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/failed-step.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "test",
+          "matched": true,
+          "path": "test/fuzz/",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/handbook-sidebar.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/inspect-workflow.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/lockfile-audit.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/mcp.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/paths.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/pnpm-lockfile.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/queue.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/rate-limit.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/required-checks.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/schedule-gaps.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/snapshot-dedupe.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/sweep-failure.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/verify-findings.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/wf-tag-only-paths-filter.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "test",
+          "matched": true,
+          "path": "test/workspace-root.test.mjs",
           "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 35,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -4770,10 +5165,10 @@
       "stages": [],
       "tests": [
         {
-          "files": 31,
+          "files": 32,
           "job": "test",
           "runner": "node --test",
-          "step": "3",
+          "step": "4",
           "through": [
             "npm test"
           ]
@@ -4788,6 +5183,7 @@
           "paths": [
             ".github/workflows/**",
             "atlas/**",
+            "eslint.config.mjs",
             "package-lock.json",
             "package.json",
             "src/**",
@@ -4802,6 +5198,7 @@
           "paths": [
             ".github/workflows/**",
             "atlas/**",
+            "eslint.config.mjs",
             "package-lock.json",
             "package.json",
             "src/**",
@@ -4961,83 +5358,156 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 0,
+      "checksCount": 3,
       "commands": [
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
           "programs": [
-            "cd",
             "echo",
-            "mkdir",
+            "node",
             "npm"
           ],
-          "step": "npm with Trusted Publishing support"
+          "step": "Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
+          "programs": [
+            "echo"
+          ],
+          "step": "Resolve tag"
+        },
+        {
+          "dir": "",
+          "job": "build",
           "programs": [
             "echo",
             "node"
           ],
-          "step": "The release tag matches package.json"
+          "step": "Verify tag matches package.json version"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "4"
+          "step": "Install dependencies (locked)"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "5"
+          "step": "Dependency audit"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "Package contents"
+          "step": "Lint (zero warnings)"
         },
         {
           "dir": "",
-          "job": "publish",
+          "job": "build",
           "programs": [
             "npm"
           ],
-          "step": "Publish"
+          "step": "Verify (repo contract — unit + fuzz test suite)"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "npm"
+          ],
+          "step": "npm pack dry-run (shape check)"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "ls",
+            "mkdir",
+            "npm"
+          ],
+          "step": "Pack release tarball"
+        },
+        {
+          "dir": "",
+          "job": "build",
+          "programs": [
+            "node"
+          ],
+          "step": "Extract CHANGELOG section for release notes"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cat",
+            "popd",
+            "pushd",
+            "sha256sum"
+          ],
+          "step": "Generate SHA-256 checksums"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "cosign",
+            "ls"
+          ],
+          "step": "Sign release artifacts (.sigstore.json)"
+        },
+        {
+          "dir": "",
+          "job": "stage-draft",
+          "programs": [
+            "1",
+            "echo",
+            "gh"
+          ],
+          "step": "Stage signed assets onto draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "sed"
+          ],
+          "step": "Strip _authToken from npmrc so OIDC can exchange"
+        },
+        {
+          "dir": "",
+          "job": "publish-npm",
+          "programs": [
+            "1",
+            "echo",
+            "npm"
+          ],
+          "step": "Publish to npm with provenance (OIDC trusted publisher, no token)"
+        },
+        {
+          "dir": "",
+          "job": "publish-release",
+          "programs": [
+            "gh"
+          ],
+          "step": "Publish immutable GitHub Release"
         }
       ],
       "elsewhere": [],
       "file": ".github/workflows/release.yml",
-      "gated": [
-        {
-          "jobs": [
-            "publish"
-          ],
-          "pushes": false,
-          "sends": [
-            "publishesTo:npm",
-            "packages:{\"dir\":\"\",\"name\":\"@mcptoolshop/housekeeping\",\"registry\":\"npm\"}"
-          ],
-          "stages": [],
-          "when": {
-            "event": "release"
-          }
-        }
-      ],
       "jobs": [
         {
           "basis": "declared",
-          "name": "publish",
+          "name": "build",
           "runsOn": [
             {
               "labels": [
@@ -5054,13 +5524,74 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "26.14.0",
+                  "range": "26.14.0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "stage-draft",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-npm",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "26.14.0",
+                  "range": "26.14.0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-node",
+              "version": "26.14.0"
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "publish-release",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
             }
           ]
         }
@@ -5068,43 +5599,361 @@
       "landings": [],
       "mentions": [
         {
-          "job": "publish",
+          "job": "build",
+          "path": "CHANGELOG.md"
+        },
+        {
+          "job": "build",
           "path": "package.json"
         }
       ],
       "name": "Release",
       "permissions": [
+        "attestations:write",
         "contents:read",
+        "contents:write",
         "id-token:write"
       ],
       "pushes": false,
       "reach": [
         {
-          "boundary": "test",
+          "boundary": "root",
           "depth": 0,
-          "files": 31
+          "files": 1
         },
         {
           "boundary": "src",
-          "depth": 1,
-          "enters": {
-            "file": "src/cost.mjs",
-            "from": "test/actions-cost.test.mjs"
-          },
-          "files": 15
+          "depth": 0,
+          "files": 16
+        },
+        {
+          "boundary": "test",
+          "depth": 0,
+          "files": 32
         }
       ],
       "readers": [],
       "runs": [
         {
+          "job": "build",
+          "matched": true,
+          "path": "eslint.config.mjs",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
           "directory": true,
-          "job": "publish",
+          "job": "build",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build",
+          "path": "src/cli.mjs",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "build",
           "matched": true,
           "path": "test/",
+          "runKind": "checks",
+          "via": "eslint eslint.config.mjs"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/actions-cost.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/atlas-cli.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/atlas-map.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/atlas-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/audit-gate.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/branches.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/checker-invoked.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/ci-failing.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/cli.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/config.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/cost-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/deploy-rules.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/deploy-settings.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/door-findings.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/errors.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/failed-step.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "directory": true,
+          "job": "build",
+          "matched": true,
+          "path": "test/fuzz/",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/handbook-sidebar.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/inspect-workflow.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/lockfile-audit.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/mcp.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/paths.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/pnpm-lockfile.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/queue.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/rate-limit.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/required-checks.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/schedule-gaps.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/snapshot-dedupe.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/sweep-failure.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/verify-findings.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/wf-tag-only-paths-filter.test.mjs",
+          "runKind": "executes"
+        },
+        {
+          "job": "build",
+          "matched": true,
+          "path": "test/workspace-root.test.mjs",
           "runKind": "executes"
         }
       ],
-      "runsCount": 1,
+      "runsCount": 36,
+      "secrets": [
+        "GITHUB_TOKEN"
+      ],
+      "sends": {
+        "assets": [
+          "file:release-assets/*",
+          "files"
+        ],
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "packages": [
+          {
+            "dir": "",
+            "name": "@mcptoolshop/housekeeping",
+            "registry": "npm"
+          }
+        ],
+        "publishes": true,
+        "publishesTo": [
+          "npm"
+        ],
+        "releases": true
+      },
+      "stages": [],
+      "tests": [
+        {
+          "files": 32,
+          "job": "build",
+          "runner": "node --test",
+          "step": "Verify (repo contract — unit + fuzz test suite)",
+          "through": [
+            "npm run verify",
+            "npm test"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "event": "push",
+          "tags": [
+            "v*"
+          ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
+        "sigstore/cosign-installer"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -5117,23 +5966,13 @@
         "releases": false
       },
       "stages": [],
-      "tests": [
-        {
-          "files": 31,
-          "job": "publish",
-          "runner": "node --test",
-          "step": "5",
-          "through": [
-            "npm test"
-          ]
-        }
-      ],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
-          ]
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "37 22 * * 6",
+          "event": "schedule"
         },
         {
           "event": "workflow_dispatch"
@@ -5141,7 +5980,9 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
       "usesWorkflowToken": false
     },
@@ -5240,8 +6081,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "a4d9f2a79a95ee9af5b25eb36c300248d4825bb9",
-    "tracked": 92
+    "commit": "714aa777c0ccc63f35307ccba70f93db96143f62",
+    "tracked": 97
   },
   "landings": [
     {
@@ -5260,6 +6101,12 @@
         },
         {
           "by": "test/failed-step.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "test/fuzz/fuzz.property.test.js",
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
@@ -5302,6 +6149,16 @@
         }
       ],
       "target": ".github/workflows/pages.yml",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "CHANGELOG.md",
       "writers": []
     },
     {
@@ -5376,6 +6233,12 @@
     {
       "readers": [
         {
+          "by": "test/fuzz/fuzz.property.test.js",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
           "by": "test/lockfile-audit.test.mjs",
           "call": "literal",
           "confidence": "ast",
@@ -5434,6 +6297,12 @@
         },
         {
           "by": "test/failed-step.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "test/fuzz/fuzz.property.test.js",
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
@@ -5628,6 +6497,46 @@
       "versionFrom": "package-lock.json"
     },
     {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@eslint/js",
+      "purl": "pkg:npm/%40eslint/js",
+      "range": "^10.0.1",
+      "version": "10.0.1",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "eslint",
+      "purl": "pkg:npm/eslint",
+      "range": "^10.16.0",
+      "version": "10.16.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "globals",
+      "purl": "pkg:npm/globals",
+      "range": "^17.15.0",
+      "version": "17.15.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
       "field": "dependencies",
       "kind": "registry",
       "manifest": "site/package.json",
@@ -5694,6 +6603,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 31,
+  "testFiles": 32,
   "unassigned": []
 }

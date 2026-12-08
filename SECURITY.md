@@ -4,11 +4,17 @@
 
 | Version | Supported |
 |---------|-----------|
-| latest  | Yes       |
+| latest (`1.6.x`) | Yes |
+| `< 1.6` | No |
 
 ## Reporting a Vulnerability
 
-Email: **64996768+mcp-tool-shop@users.noreply.github.com**
+Please report security vulnerabilities privately through GitHub Security Advisories:
+
+- **Preferred:** [Report a vulnerability on GitHub](https://github.com/mcp-tool-shop-org/housekeeping/security/advisories/new) (`https://github.com/mcp-tool-shop-org/housekeeping/security/advisories/new`)
+- **Email fallback:** `64996768+mcp-tool-shop@users.noreply.github.com`
+
+Please do **not** open a public GitHub issue for suspected security vulnerabilities.
 
 Include:
 - Description of the vulnerability

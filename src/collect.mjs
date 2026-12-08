@@ -161,9 +161,11 @@ export function canonicalJson(value) {
 
 /** Content identity of a snapshot: everything the sweep observed, nothing about when. */
 export function snapshotFingerprint(snapshot) {
-  const stable = {};
+  const stable = Object.create(null);
   for (const [k, v] of Object.entries(snapshot ?? {})) {
-    if (!VOLATILE_FIELDS.has(k)) stable[k] = v;
+    if (!VOLATILE_FIELDS.has(k)) {
+      Object.defineProperty(stable, k, { value: v, enumerable: true, configurable: true, writable: true });
+    }
   }
   return createHash('sha256').update(canonicalJson(stable) ?? 'null').digest('hex');
 }
@@ -218,7 +220,7 @@ export async function recordingFailure(ctx, fn, record = recordSweep) {
 /** Pass 1 - every repo's metadata, open issues, open PRs, releases, trees, package.json. */
 async function collectRepos(org, pageSize = 8) {
   const repos = [];
-  let cursor = null, page = 0, total = null, rl = null;
+  let cursor = null, page = 0, total = null, rl;
   // for(;;), not do/while: `continue` in a do/while re-tests `cursor`, which is
   // null on page 1, so a retry of the first page would end the sweep empty.
   for (;;) {
@@ -852,7 +854,7 @@ export async function collectBranches(org, repos, { query = graphql, concurrency
   const targets = repos.filter(r => !r.isArchived && !r.isEmpty);
   await pMap(targets, async r => {
     const branches = [];
-    let cursor = null, total = 0, deleteOnMerge = null;
+    let cursor = null, total, deleteOnMerge;
     try {
       for (;;) {
         const body = await query(BRANCH_QUERY, { owner: org, name: r.name, cursor });

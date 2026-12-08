@@ -4,9 +4,9 @@
 // Every rule cites the org rule it enforces, so a finding is arguable against a
 // written standard rather than against taste. Rules are pure functions of the DB:
 // re-running analyze() on an old snapshot reproduces that day's findings exactly.
-import { DatabaseSync } from 'node:sqlite';
-import { openDb, DB_PATH, rangeAdmits039, parseSemver, compareSemver } from './load.mjs';
+import { openDb, rangeAdmits039, parseSemver, compareSemver } from './load.mjs';
 import { loadConfig } from './config.mjs';
+import { matchGlob } from './workflow-risks.mjs';
 
 // The one definition of "this failing run means the mainline is broken".
 // cli.mjs `hk ci` and report.mjs both interpolate this so the CLI and the
@@ -200,9 +200,7 @@ export function deploymentPatternMatches(pattern, branch) {
   if (typeof pattern !== 'string' || typeof branch !== 'string') return null;
   if (/[[\]{}\\]/.test(pattern)) return null;
   if (pattern.includes('**') && branch.includes('/')) return null;
-  const re = new RegExp('^' + pattern.replace(/\*\*/g, '*').split('').map(c =>
-    c === '*' ? '[^/]*' : c === '?' ? '[^/]' : c.replace(/[.+^${}()|[\]\\]/g, '\\$&')).join('') + '$');
-  return re.test(branch) ? 1 : 0;
+  return matchGlob(pattern.replace(/\*\*/g, '*'), branch, { allowDoubleStar: false, allowQuestion: true }) ? 1 : 0;
 }
 
 /**

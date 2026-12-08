@@ -1,67 +1,295 @@
 name: Release
 
-# Publishes @mcptoolshop/housekeeping to npm when a GitHub release is
-# published. npm Trusted Publishing authenticates this workflow by its
-# repository and filename, so both must stay as they are. There is no
-# `environment:` on the job, and there must not be one unless the trusted
-# publisher on npmjs.com names the same environment.
+# Publishes @mcptoolshop/housekeeping to npm via OIDC Trusted Publishing (NO
+# token) and creates an immutable GitHub Release via draft-first staging +
+# SLSA build provenance + keyless Cosign bundles. The npm Trusted Publisher
+# must be bound to THIS file name (release.yml) — renaming it breaks the
+# binding. There is no `environment:` on publish-npm unless the trusted publisher
+# on npmjs.com names the same environment.
+#
+# Immutable-release flow (org-wide Immutable Releases = All repositories):
+#   1. build: npm ci, audit, lint, verify, pack tarball, extract changelog notes.
+#   2. stage-draft: sha256 checksums, actions/attest-build-provenance, keyless
+#      Cosign .sigstore.json bundles, create --draft GitHub Release.
+#   3. publish-npm: npm publish --provenance --access public via OIDC.
+#   4. publish-release: gh release edit "$TAG" --draft=false to seal release.
+#
+# Compensators (org workflow standard NAMED_COMPENSATORS):
+#   Action: npm publish --provenance --access public
+#   Undo:   Within npm's ~72h window: npm unpublish @mcptoolshop/housekeeping@<version>
+#           Otherwise: npm deprecate @mcptoolshop/housekeeping@<version> "<reason>"
+#   Action: gh release edit "$TAG" --draft=false
+#   Undo:   gh release edit <tag> --notes "Superseded by vX.Y.Z -- do not use"
+
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.6.2) — must already be pushed'
+        required: true
+        type: string
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write   # the OIDC token npm exchanges for a publish, and the provenance statement
 
 jobs:
-  publish:
-    name: Publish to npm
+  build:
+    name: Build, verify, and pack tarball
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      # Node 26.14.0 bundles npm >= 11.5 natively for OIDC Trusted Publishing,
+      # eliminating any unpinned runtime npm install.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '26.14.0'
+          package-manager-cache: false
 
-      # Trusted Publishing needs npm 11.5 or later. Upgrading Node 22's bundled
-      # npm in place races on its own rebuild, so a current npm is installed
-      # into a separate directory and put first on PATH instead.
-      - name: npm with Trusted Publishing support
+      - name: Verify bundled npm supports OIDC trusted publishing (>= 11.5.0)
         run: |
-          SANDBOX="$HOME/.npm-cli-sandbox"
-          mkdir -p "$SANDBOX"
-          cd "$SANDBOX"
-          echo '{"name":"npm-cli-sandbox","version":"0.0.0","private":true}' > package.json
-          npm install --no-save --no-audit --no-fund --silent npm@latest
-          echo "$SANDBOX/node_modules/.bin" >> "$GITHUB_PATH"
-          "$SANDBOX/node_modules/.bin/npm" --version
+          NPM_VER="$(npm --version)"
+          echo "Bundled npm version: ${NPM_VER}"
+          node -e '
+            const ver = process.argv[1];
+            const [maj, min] = ver.split(".").map((n) => Number.parseInt(n, 10));
+            if (!Number.isFinite(maj) || !Number.isFinite(min) || maj < 11 || (maj === 11 && min < 5)) {
+              console.error(`::error::npm >= 11.5.0 is required for OIDC trusted publishing, got ${ver}`);
+              process.exit(1);
+            }
+          ' "${NPM_VER}"
 
-      - name: The release tag matches package.json
-        if: github.event_name == 'release'
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          PKG="$(node -p "require('./package.json').version")"
-          TAG="${GITHUB_REF_NAME#v}"
-          if [ "$PKG" != "$TAG" ]; then
-            echo "::error::release tag $GITHUB_REF_NAME does not match package.json version $PKG"
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches package.json version
+        env:
+          RESOLVED_TAG: ${{ steps.tag.outputs.tag }}
+          RESOLVED_VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          echo "Tag: ${RESOLVED_TAG} -> ${RESOLVED_VERSION} | package.json: ${PKG_VERSION}"
+          if [ "${RESOLVED_TAG}" = "${RESOLVED_VERSION}" ]; then
+            echo "::error::Release tag '${RESOLVED_TAG}' must start with 'v' (expected v${PKG_VERSION})"
+            exit 1
+          fi
+          if [ "${PKG_VERSION}" != "${RESOLVED_VERSION}" ]; then
+            echo "::error::Tag ${RESOLVED_VERSION} does not match package.json version ${PKG_VERSION}"
             exit 1
           fi
 
-      - run: npm ci
-      - run: npm test
+      - name: Install dependencies (locked)
+        run: npm ci
 
-      - name: Package contents
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+
+      - name: Lint (zero warnings)
+        run: npm run lint
+
+      - name: Verify (repo contract — unit + fuzz test suite)
+        run: npm run verify
+
+      - name: npm pack dry-run (shape check)
         run: npm pack --dry-run
 
-      - name: Publish
-        if: github.event_name == 'release'
-        run: npm publish --provenance --access public
+      - name: Pack release tarball
+        run: |
+          mkdir -p dist-tarballs
+          npm pack --pack-destination "$GITHUB_WORKSPACE/dist-tarballs"
+          ls -la dist-tarballs
+
+      - name: Extract CHANGELOG section for release notes
+        env:
+          PKG_VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const ver = process.argv[1];
+            const lines = fs.readFileSync("CHANGELOG.md", "utf8").split(/\r?\n/);
+            const isHeader = (l) => l.startsWith("## ");
+            const stripBrackets = (s) => s.replace(/[\[\]]/g, "");
+            const start = lines.findIndex((l) => isHeader(l) && stripBrackets(l).match(new RegExp(`^## ${ver.replace(/\./g, "\\.")}(?:\\s|$)`)));
+            let body = "";
+            if (start !== -1) {
+              let end = lines.length;
+              for (let i = start + 1; i < lines.length; i += 1) {
+                if (isHeader(lines[i])) {
+                  end = i;
+                  break;
+                }
+              }
+              body = lines.slice(start + 1, end).join("\n").trim();
+            }
+            const finalNotes = body || `Release ${ver}`;
+            fs.writeFileSync("release-notes.md", finalNotes + "\n", "utf8");
+          ' "${PKG_VERSION}"
+
+      - name: Upload release tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-tarball
+          path: dist-tarballs/*.tgz
+          if-no-files-found: error
+
+      - name: Upload release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+
+  stage-draft:
+    name: Attest, Cosign, and stage draft release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download release tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tarball
+          path: release-assets
+
+      - name: Download release notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+          path: .
+
+      - name: Generate SHA-256 checksums
+        env:
+          PKG_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          set -euo pipefail
+          pushd release-assets >/dev/null
+          sha256sum *.tgz > "checksums-${PKG_VERSION}.txt"
+          cat "checksums-${PKG_VERSION}.txt"
+          popd >/dev/null
+
+      - name: Attest SLSA build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release-assets/*
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Sign release artifacts (.sigstore.json)
+        run: |
+          set -euo pipefail
+          for artifact in release-assets/*; do
+            cosign sign-blob --yes --bundle "${artifact}.sigstore.json" "${artifact}"
+          done
+          ls -la release-assets/
+
+      - name: Stage signed assets onto draft GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            IS_DRAFT="$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq '.isDraft')"
+            if [ "$IS_DRAFT" = "true" ]; then
+              gh release upload "$TAG" release-assets/* --clobber --repo "$REPO"
+            else
+              echo "::error::Immutable release $TAG is already published; refusing to mutate."
+              exit 1
+            fi
+          else
+            gh release create "$TAG" \
+              --repo "$REPO" \
+              --draft \
+              --verify-tag \
+              --title "housekeeping ${TAG}" \
+              --notes-file release-notes.md \
+              release-assets/*
+          fi
+
+  publish-npm:
+    name: Publish to npm (OIDC Trusted Publishing)
+    needs: [build, stage-draft]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.build.outputs.tag }}
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.14.0'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Strip _authToken from npmrc so OIDC can exchange
+        run: |
+          unset NODE_AUTH_TOKEN
+          for rc in "${NPM_CONFIG_USERCONFIG:-}" "$HOME/.npmrc" .npmrc; do
+            if [ -n "$rc" ] && [ -f "$rc" ]; then
+              sed -i '/_authToken/d' "$rc"
+            fi
+          done
+
+      - name: Publish to npm with provenance (OIDC trusted publisher, no token)
+        env:
+          PKG_VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if npm view "@mcptoolshop/housekeeping@${PKG_VERSION}" version >/dev/null 2>&1; then
+            echo "::notice::@mcptoolshop/housekeeping@${PKG_VERSION} is already published on npm; skipping publish."
+          else
+            npm publish --provenance --access public
+          fi
+
+  publish-release:
+    name: Seal immutable GitHub Release
+    needs: [build, publish-npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Publish immutable GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          set -euo pipefail
+          IS_DRAFT="$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq '.isDraft')"
+          if [ "$IS_DRAFT" = "true" ]; then
+            gh release edit "$TAG" --draft=false --repo "$REPO"
+          fi
