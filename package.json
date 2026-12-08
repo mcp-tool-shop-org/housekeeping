@@ -44,7 +44,8 @@
     "refresh": "node src/cli.mjs refresh",
     "rebuild": "node -e \"for (const x of ['','-wal','-shm']) require('fs').rmSync('data/housekeeping.db'+x,{force:true})\" && node src/cli.mjs load && node src/cli.mjs report",
     "mcp": "node src/mcp.mjs",
-    "test": "node --test test/*.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test test/*.mjs test/fuzz/*.js",
     "verify:findings": "node --test test/verify-findings.mjs",
     "verify": "npm test && node src/cli.mjs help",
     "prepublishOnly": "node -e \"if (require('fs').existsSync('public/SHIP_GATE.md')) { console.error('refusing: this is the private working repository; the package is published from the public repository by its release workflow'); process.exit(1) }\""
@@ -59,5 +60,11 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "fast-check": "^4.11.0",
+    "globals": "^17.15.0"
   }
 }

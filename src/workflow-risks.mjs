@@ -239,7 +239,54 @@ export function jobEnvironment(job) {
   return name.trim();
 }
 
-const reEscape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Match a glob string against `str` in linear-bounded DP time (no ReDoS).
+ * Supports `**` (any chars, when `allowDoubleStar`), `*` (non-`/`), and `?` (single non-`/`).
+ */
+export function matchGlob(pattern, str, { allowDoubleStar = true, allowQuestion = false } = {}) {
+  const tokens = [];
+  for (let i = 0; i < pattern.length; i++) {
+    if (pattern[i] === '*') {
+      if (allowDoubleStar && pattern[i + 1] === '*') {
+        while (pattern[i + 1] === '*') i++;
+        if (tokens.at(-1) !== '**') tokens.push('**');
+      } else {
+        while (pattern[i + 1] === '*') i++;
+        if (tokens.at(-1) !== '*') tokens.push('*');
+      }
+    } else if (allowQuestion && pattern[i] === '?') {
+      tokens.push('?');
+    } else {
+      tokens.push(pattern[i]);
+    }
+  }
+  const n = str.length;
+  let dp = new Uint8Array(n + 1);
+  dp[0] = 1;
+  for (const tok of tokens) {
+    const next = new Uint8Array(n + 1);
+    if (tok === '**') {
+      for (let j = 0; j <= n; j++) {
+        if (dp[j] || (j > 0 && next[j - 1])) next[j] = 1;
+      }
+    } else if (tok === '*') {
+      next[0] = dp[0];
+      for (let j = 0; j < n; j++) {
+        if (dp[j + 1] || (str[j] !== '/' && next[j])) next[j + 1] = 1;
+      }
+    } else if (tok === '?') {
+      for (let j = 0; j < n; j++) {
+        if (dp[j] && str[j] !== '/') next[j + 1] = 1;
+      }
+    } else {
+      for (let j = 0; j < n; j++) {
+        if (dp[j] && str[j] === tok) next[j + 1] = 1;
+      }
+    }
+    dp = next;
+  }
+  return dp[n] === 1;
+}
 
 /**
  * Does a workflow `branches:` / `branches-ignore:` pattern list match this
@@ -251,14 +298,13 @@ const reEscape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * the answer unknown unless another pattern already matched outright.
  */
 export function filterMatches(patterns, branch) {
+  if (typeof branch !== 'string') return 0;
   const list = Array.isArray(patterns) ? patterns : [patterns];
   let unknown = false;
   for (const p of list) {
     if (typeof p !== 'string') { unknown = true; continue; }
     if (/[?+[\]!\\]/.test(p)) { unknown = true; continue; }
-    const re = new RegExp('^' + p.split('**').map(part =>
-      part.split('*').map(reEscape).join('[^/]*')).join('.*') + '$');
-    if (re.test(branch)) return 1;
+    if (matchGlob(p, branch, { allowDoubleStar: true, allowQuestion: false })) return 1;
   }
   return unknown ? null : 0;
 }
@@ -419,6 +465,8 @@ export function atlasCheckPins(doc, jobs) {
 //   post / pre -> "Post <that display name>", "Pre <that display name>"
 //   the runner's own steps -> "Set up job", "Complete job", container steps
 
+const reEscape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** A display template with `${{ ... }}` holes, as a whole-string pattern. */
 function templateRe(template, matrixSuffix) {
   const body = template.split(/\$\{\{[\s\S]*?\}\}/).map(reEscape).join('[\\s\\S]*?');
@@ -522,21 +570,32 @@ const NAMES = {
 
 /** Number of values a cron field admits, or null when it cannot be read. */
 function cronFieldSize(text, i) {
+  if (typeof text !== 'string' || !text) return null;
   const [lo, hi] = FIELD_RANGES[i];
+  const max = i === 4 ? 7 : hi;
   const values = new Set();
   const num = s => {
+    if (!s) return NaN;
     const k = NAMES[i]?.indexOf(s.toLowerCase());
     if (k != null && k >= 0) return i === 3 ? k + 1 : k;
     return /^\d+$/.test(s) ? +s : NaN;
   };
   for (const part of text.split(',')) {
-    const [range, stepText] = part.split('/');
-    const step = stepText == null ? 1 : +stepText;
+    const slashParts = part.split('/');
+    if (slashParts.length > 2) return null;
+    const [range, stepText] = slashParts;
+    const step = stepText == null ? 1 : (/^\d+$/.test(stepText) ? +stepText : NaN);
     let a, b;
     if (range === '*') [a, b] = [lo, hi];
-    else if (range.includes('-')) [a, b] = range.split('-').map(num);
-    else { a = num(range); b = stepText == null ? a : hi; }
-    if (![a, b, step].every(Number.isFinite) || step < 1) return null;
+    else if (range.includes('-')) {
+      const bounds = range.split('-');
+      if (bounds.length !== 2) return null;
+      [a, b] = bounds.map(num);
+    } else {
+      a = num(range);
+      b = stepText == null ? a : hi;
+    }
+    if (![a, b, step].every(Number.isFinite) || step < 1 || a < lo || b > max || a > b) return null;
     for (let v = a; v <= b; v += step) values.add(i === 4 ? v % 7 : v);
   }
   return values.size;

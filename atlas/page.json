@@ -21,45 +21,144 @@
       "importedBy": [],
       "importedByTests": [],
       "kind": "part",
+      "name": "root",
+      "partLabel": "the repository root"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
       "name": "test",
       "partLabel": "test"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 5,
       "assigned": 0,
-      "changed": 3,
+      "changed": 13,
       "moved": 0,
-      "parts": 1,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI's pull request trigger now also names `eslint.config.mjs`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `eslint.config.mjs`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also runs test/actions-cost.test.mjs, test/atlas-cli.test.mjs, test/atlas-map.test.mjs and 29 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "test/actions-cost.test.mjs",
+          "test/atlas-cli.test.mjs",
+          "test/atlas-map.test.mjs",
+          "test/atlas-rules.test.mjs",
+          "test/audit-gate.test.mjs",
+          "test/branches.test.mjs",
+          "test/checker-invoked.test.mjs",
+          "test/ci-failing.test.mjs",
+          "test/cli.test.mjs",
+          "test/config.test.mjs",
+          "test/cost-rules.test.mjs",
+          "test/deploy-rules.test.mjs",
+          "test/deploy-settings.test.mjs",
+          "test/door-findings.test.mjs",
+          "test/errors.test.mjs",
+          "test/failed-step.test.mjs",
+          "test/fuzz/",
+          "test/handbook-sidebar.test.mjs",
+          "test/inspect-workflow.test.mjs",
+          "test/lockfile-audit.test.mjs",
+          "test/mcp.test.mjs",
+          "test/paths.test.mjs",
+          "test/pnpm-lockfile.test.mjs",
+          "test/queue.test.mjs",
+          "test/rate-limit.test.mjs",
+          "test/required-checks.test.mjs",
+          "test/schedule-gaps.test.mjs",
+          "test/snapshot-dedupe.test.mjs",
+          "test/sweep-failure.test.mjs",
+          "test/verify-findings.mjs",
+          "test/wf-tag-only-paths-filter.test.mjs",
+          "test/workspace-root.test.mjs"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 6 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "landing",
+        "sentence": ".github/workflows/ci.yml is now also read by test/fuzz/fuzz.property.test.js.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "test/fuzz/fuzz.property.test.js"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml.",
+        "subjects": [
+          "CHANGELOG.md",
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "package-lock.json is now also read by test/fuzz/fuzz.property.test.js.",
+        "subjects": [
+          "package-lock.json",
+          "test/fuzz/fuzz.property.test.js"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 1 more new writer or reader of a place.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-06; 3 files changed content.",
+        "sentence": "5 files added and 13 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4b7e3beb4bd7877aef2e2432b524723ecc1b3f90",
-      "generatedAt": "2026-12-06T05:31:24.287Z"
+      "commit": "a4d9f2a79a95ee9af5b25eb36c300248d4825bb9",
+      "generatedAt": "2026-12-06T07:53:33.200Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "a4d9f2a79a95ee9af5b25eb36c300248d4825bb9",
+  "commit": "714aa777c0ccc63f35307ccba70f93db96143f62",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly JavaScript (48 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 5 doors; CI and Release each reach 2 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
+  "derived": "6 parts, mostly JavaScript (50 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "eslint.config.mjs",
+        "src/",
+        "test/"
+      ],
+      "checksCount": 3,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -68,32 +167,72 @@
       "pushes": false,
       "reach": [
         {
-          "boundary": "test",
+          "boundary": "root",
           "depth": 0,
-          "files": 31
+          "files": 1
         },
         {
           "boundary": "src",
-          "depth": 1,
-          "files": 15
+          "depth": 0,
+          "files": 16
+        },
+        {
+          "boundary": "test",
+          "depth": 0,
+          "files": 32
         }
       ],
       "runs": [
-        "test/"
+        "test/actions-cost.test.mjs",
+        "test/atlas-cli.test.mjs",
+        "test/atlas-map.test.mjs",
+        "test/atlas-rules.test.mjs",
+        "test/audit-gate.test.mjs",
+        "test/branches.test.mjs",
+        "test/checker-invoked.test.mjs",
+        "test/ci-failing.test.mjs",
+        "test/cli.test.mjs",
+        "test/config.test.mjs",
+        "test/cost-rules.test.mjs",
+        "test/deploy-rules.test.mjs",
+        "test/deploy-settings.test.mjs",
+        "test/door-findings.test.mjs",
+        "test/errors.test.mjs",
+        "test/failed-step.test.mjs",
+        "test/fuzz/",
+        "test/handbook-sidebar.test.mjs",
+        "test/inspect-workflow.test.mjs",
+        "test/lockfile-audit.test.mjs",
+        "test/mcp.test.mjs",
+        "test/paths.test.mjs",
+        "test/pnpm-lockfile.test.mjs",
+        "test/queue.test.mjs",
+        "test/rate-limit.test.mjs",
+        "test/required-checks.test.mjs",
+        "test/schedule-gaps.test.mjs",
+        "test/snapshot-dedupe.test.mjs",
+        "test/sweep-failure.test.mjs",
+        "test/verify-findings.mjs",
+        "test/wf-tag-only-paths-filter.test.mjs",
+        "test/workspace-root.test.mjs"
       ],
-      "runsCount": 1,
-      "runsMore": 0,
+      "runsCount": 32,
+      "runsMore": 29,
       "sends": [],
       "stages": [],
       "triggers": [
-        "on a pull request to main touching 6 paths",
-        "on a push to main touching 6 paths",
+        "on a pull request to main touching 7 paths",
+        "on a push to main touching 7 paths",
         "or by hand"
       ]
     },
     {
-      "checks": [],
-      "checksCount": 0,
+      "checks": [
+        "eslint.config.mjs",
+        "src/",
+        "test/"
+      ],
+      "checksCount": 3,
       "checksMore": 0,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
@@ -102,27 +241,66 @@
       "pushes": false,
       "reach": [
         {
-          "boundary": "test",
+          "boundary": "root",
           "depth": 0,
-          "files": 31
+          "files": 1
         },
         {
           "boundary": "src",
-          "depth": 1,
-          "files": 15
+          "depth": 0,
+          "files": 16
+        },
+        {
+          "boundary": "test",
+          "depth": 0,
+          "files": 32
         }
       ],
       "runs": [
-        "test/"
+        "src/cli.mjs",
+        "test/actions-cost.test.mjs",
+        "test/atlas-cli.test.mjs",
+        "test/atlas-map.test.mjs",
+        "test/atlas-rules.test.mjs",
+        "test/audit-gate.test.mjs",
+        "test/branches.test.mjs",
+        "test/checker-invoked.test.mjs",
+        "test/ci-failing.test.mjs",
+        "test/cli.test.mjs",
+        "test/config.test.mjs",
+        "test/cost-rules.test.mjs",
+        "test/deploy-rules.test.mjs",
+        "test/deploy-settings.test.mjs",
+        "test/door-findings.test.mjs",
+        "test/errors.test.mjs",
+        "test/failed-step.test.mjs",
+        "test/fuzz/",
+        "test/handbook-sidebar.test.mjs",
+        "test/inspect-workflow.test.mjs",
+        "test/lockfile-audit.test.mjs",
+        "test/mcp.test.mjs",
+        "test/paths.test.mjs",
+        "test/pnpm-lockfile.test.mjs",
+        "test/queue.test.mjs",
+        "test/rate-limit.test.mjs",
+        "test/required-checks.test.mjs",
+        "test/schedule-gaps.test.mjs",
+        "test/snapshot-dedupe.test.mjs",
+        "test/sweep-failure.test.mjs",
+        "test/verify-findings.mjs",
+        "test/wf-tag-only-paths-filter.test.mjs",
+        "test/workspace-root.test.mjs"
       ],
-      "runsCount": 1,
-      "runsMore": 0,
+      "runsCount": 33,
+      "runsMore": 30,
       "sends": [
-        "publishes to npm on a release event"
+        "publishes to npm",
+        "creates a GitHub release",
+        "uploads release-assets/* and files named at run time to the release"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ]
     },
@@ -154,6 +332,29 @@
       "stages": [],
       "triggers": [
         "on a push to main touching 2 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
+      ],
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`37 22 * * 6`), Saturday at 22:37 UTC",
         "or by hand"
       ]
     },
@@ -222,7 +423,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-06T07:53:33.200Z",
+  "generatedAt": "2026-12-08T16:11:43.539Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
     "1 write and 41 reads go to a path their caller passes, not to this repository.",
@@ -250,12 +451,12 @@
     "src/log.mjs",
     "src/errors.mjs"
   ],
-  "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests.",
+  "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": "An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules.",
   "summaryFrom": "person",
-  "testFiles": 31,
+  "testFiles": 32,
   "testedBy": {
-    "src": 30
+    "src": 31
   },
   "testedCodeParts": 1,
   "unnamedWrites": 3,

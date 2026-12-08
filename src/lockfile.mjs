@@ -34,7 +34,8 @@ export function packageMapFromLockfile(lock) {
     for (const [path, entry] of Object.entries(lock.packages)) {
       if (!path || !entry || typeof entry !== 'object') continue;   // "" is the root
       if (entry.link) continue;                                      // workspace symlink, not a resolved package
-      const name = entry.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
+      const idx = path.lastIndexOf('node_modules/');
+      const name = entry.name ?? (idx >= 0 ? path.slice(idx + 'node_modules/'.length) : path);
       add(name, entry.version);
     }
   } else if (lock && typeof lock.dependencies === 'object' && lock.dependencies) {
@@ -42,15 +43,17 @@ export function packageMapFromLockfile(lock) {
       for (const [name, entry] of Object.entries(deps)) {
         if (!entry || typeof entry !== 'object') continue;
         add(name, entry.version);
-        if (entry.dependencies) walk(entry.dependencies);
+        if (entry.dependencies && typeof entry.dependencies === 'object') walk(entry.dependencies);
       }
     };
     walk(lock.dependencies);
   }
 
-  return Object.fromEntries(
-    [...out.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]),
-  );
+  const res = {};
+  for (const [k, v] of [...out.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    Object.defineProperty(res, k, { value: [...v].sort(), enumerable: true, configurable: true, writable: true });
+  }
+  return res;
 }
 
 /**
@@ -72,13 +75,14 @@ export function devOnlyPackages(lock) {
   if (lock && typeof lock.packages === 'object' && lock.packages) {
     for (const [path, entry] of Object.entries(lock.packages)) {
       if (!path || entry?.link) continue;
-      see(entry.name ?? path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length), entry);
+      const idx = path.lastIndexOf('node_modules/');
+      see(entry?.name ?? (idx >= 0 ? path.slice(idx + 'node_modules/'.length) : path), entry);
     }
   } else if (lock && typeof lock.dependencies === 'object' && lock.dependencies) {
     const walk = (deps) => {
       for (const [name, entry] of Object.entries(deps)) {
         see(name, entry);
-        if (entry?.dependencies) walk(entry.dependencies);
+        if (entry?.dependencies && typeof entry.dependencies === 'object') walk(entry.dependencies);
       }
     };
     walk(lock.dependencies);
@@ -99,12 +103,13 @@ export function devOnlyPackages(lock) {
  */
 export function advisoriesFromBulk(packageMap, response, devOnly = []) {
   const rows = [];
-  if (!response || typeof response !== 'object') return rows;
-  const dev = new Set(devOnly);
+  if (!packageMap || typeof packageMap !== 'object' || !response || typeof response !== 'object') return rows;
+  const dev = new Set(Array.isArray(devOnly) ? devOnly : []);
   for (const [name, list] of Object.entries(response)) {
-    const versions = packageMap[name] ?? [];
+    const versions = Object.hasOwn(packageMap, name) && Array.isArray(packageMap[name]) ? packageMap[name] : [];
     for (const a of Array.isArray(list) ? list : []) {
-      const ghsa = (a.url ?? '').split('/').pop() || (a.id != null ? String(a.id) : null);
+      if (!a || typeof a !== 'object') continue;
+      const ghsa = (typeof a.url === 'string' ? a.url : '').split('/').pop() || (a.id != null ? String(a.id) : null);
       for (const version of versions) {
         rows.push({
           package: name,
@@ -139,11 +144,12 @@ export function normaliseSeverity(s) {
 export function countBySeverity(advisories) {
   const c = { critical: 0, high: 0, medium: 0, low: 0, prod_critical: 0, prod_high: 0 };
   const seen = new Set();
-  for (const a of advisories) {
+  for (const a of Array.isArray(advisories) ? advisories : []) {
+    if (!a || typeof a !== 'object') continue;
     const key = `${a.package}|${a.ghsa}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    if (a.severity in c) c[a.severity]++;
+    if (Object.hasOwn(c, a.severity)) c[a.severity]++;
     if (!a.dev && (a.severity === 'critical' || a.severity === 'high')) c[`prod_${a.severity}`]++;
   }
   return c;
@@ -151,13 +157,13 @@ export function countBySeverity(advisories) {
 
 // A lockfile's kind, from its file name. Both kinds resolve packages from the
 // npm registry, so both are audited against the same advisory endpoint.
-const LOCK_KINDS = { 'package-lock.json': 'npm', 'pnpm-lock.yaml': 'pnpm' };
+const LOCK_KINDS = new Map([['package-lock.json', 'npm'], ['pnpm-lock.yaml', 'pnpm']]);
 
 /** Tree entries that are committed npm or pnpm lockfiles worth auditing. */
 export function lockfilePathsFromTree(entries) {
-  return (entries ?? [])
+  return (Array.isArray(entries) ? entries : [])
     .filter(e => e && e.type === 'blob' && typeof e.path === 'string')
-    .map(e => ({ e, kind: LOCK_KINDS[e.path.split('/').pop()] }))
+    .map(e => ({ e, kind: LOCK_KINDS.get(e.path.split('/').pop()) }))
     .filter(({ kind }) => kind)
     // A vendored node_modules tree is someone else's lockfile.
     .filter(({ e }) => !e.path.includes('node_modules/'))
@@ -219,9 +225,10 @@ export function pnpmPackageMap(lock) {
     add(p.name, p.version);
     if (entry && typeof entry.dev === 'boolean') { anyFlag = true; (entry.dev ? flagged.dev : flagged.prod).add(p.name); }
   }
-  const packages = Object.fromEntries(
-    [...out.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, [...v].sort()]),
-  );
+  const packages = {};
+  for (const [k, v] of [...out.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    Object.defineProperty(packages, k, { value: [...v].sort(), enumerable: true, configurable: true, writable: true });
+  }
 
   let dev = [];
   if (anyFlag) {
@@ -237,15 +244,23 @@ export function pnpmPackageMap(lock) {
       prod.add(key);
       queue.push(key);
     };
-    for (const imp of Object.values(lock.importers ?? {})) {
+    const importers = lock.importers && typeof lock.importers === 'object' ? lock.importers : {};
+    for (const imp of Object.values(importers)) {
+      if (!imp || typeof imp !== 'object') continue;
       for (const field of ['dependencies', 'optionalDependencies']) {
-        for (const [name, d] of Object.entries(imp?.[field] ?? {})) visit(name, typeof d === 'string' ? d : d?.version);
+        const deps = imp[field];
+        if (!deps || typeof deps !== 'object') continue;
+        for (const [name, d] of Object.entries(deps)) visit(name, typeof d === 'string' ? d : d?.version);
       }
     }
     while (queue.length) {
-      const s = snaps[queue.shift()];
+      const k = queue.shift();
+      const s = Object.hasOwn(snaps, k) ? snaps[k] : null;
+      if (!s || typeof s !== 'object') continue;
       for (const field of ['dependencies', 'optionalDependencies']) {
-        for (const [name, ver] of Object.entries(s?.[field] ?? {})) visit(name, ver);
+        const deps = s[field];
+        if (!deps || typeof deps !== 'object') continue;
+        for (const [name, ver] of Object.entries(deps)) visit(name, ver);
       }
     }
     const prodNames = new Set([...prod].map(k => parsePnpmKey(k)?.name).filter(Boolean));

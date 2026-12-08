@@ -11,7 +11,6 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSnapshot } from '../src/load.mjs';
 import { analyze } from '../src/analyze.mjs';
-import { SEVERITIES } from '../src/analyze.mjs';
 import { LANES, laneFor, collectQueue, formatQueue, runQueue } from '../src/queue.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

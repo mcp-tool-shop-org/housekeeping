@@ -171,7 +171,7 @@ export function collectQueue(db, sid, opts = {}) {
     kept.push({
       repo: row.repo, lane: ln, severity: row.severity, code: row.code,
       category: row.category, message: row.message, evidence: row.evidence,
-      ord: ordOf(row.severity), weight: SEV_WEIGHT[row.severity] ?? 0,
+      ord: ordOf(row.severity), weight: Object.hasOwn(SEV_WEIGHT, row.severity) ? SEV_WEIGHT[row.severity] : 0,
     });
   }
 
