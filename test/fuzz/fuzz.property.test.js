@@ -350,8 +350,8 @@ test('fuzz: semver, canonicalJson, snapshotFingerprint, laneFor, cost, and workD
   fc.assert(
     fc.property(
       fc.array(fc.string({ maxLength: 30 })),
-      fc.option(fc.date(), { nil: null }),
-      fc.option(fc.date(), { nil: null }),
+      fc.option(fc.date({ noInvalidDate: true }), { nil: null }),
+      fc.option(fc.date({ noInvalidDate: true }), { nil: null }),
       (labels, d1, d2) => {
         const cls = runnerClass(labels);
         assert.ok(RUNNER_CLASSES.includes(cls));

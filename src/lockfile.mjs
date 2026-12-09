@@ -130,7 +130,7 @@ export function advisoriesFromBulk(packageMap, response, devOnly = []) {
 // npm says "moderate"; GitHub says "medium". The report already speaks
 // GitHub's dialect (repo_security.medium), so translate at the boundary once.
 export function normaliseSeverity(s) {
-  const v = String(s ?? '').toLowerCase();
+  const v = typeof s === 'string' ? s.toLowerCase() : '';
   if (v === 'moderate') return 'medium';
   if (['critical', 'high', 'medium', 'low'].includes(v)) return v;
   return 'unknown';
