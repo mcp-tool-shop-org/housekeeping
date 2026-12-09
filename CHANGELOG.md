@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [1.6.3] - 2026-12-08
 
+### Fixed
+- Guarded `normaliseSeverity` against non-string/unstringifiable values (such as `{ toString: 0 }` or null-prototype objects) so advisory normalization never throws `TypeError` (`src/lockfile.mjs`).
+- Constrained `fc.date` in the `billableMinutes` property fuzz test with `{ noInvalidDate: true }` so invalid `Date(NaN)` samples do not throw in `.toISOString()` (`test/fuzz/fuzz.property.test.js`).
+
 ### Security
 - Added OpenSSF Scorecard workflow (`scorecard.yml`) and Dependabot configuration (`.github/dependabot.yml`) for GitHub Actions and npm (`/`, `/site`), plus OpenSSF Best Practices passing badge (#21, #22, #23).
 - Hardened CI, Pages, and Release workflows with SHA-pinned GitHub Actions, scoped least-privilege permissions, `persist-credentials: false`, SLSA build provenance (`actions/attest-build-provenance`), keyless Cosign `.sigstore.json` artifact signing, draft-first immutable GitHub Releases, and OIDC Trusted Publishing (`release.yml`) (#22).

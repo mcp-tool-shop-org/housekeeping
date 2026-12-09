@@ -128,8 +128,8 @@ test('a critical in a dev-only package is counted, but not as PROD exposure', ()
 });
 
 test('normaliseSeverity never returns a value the schema cannot count', () => {
-  for (const s of ['critical', 'HIGH', 'moderate', 'medium', 'low', 'info', undefined, 42]) {
-    assert.ok(['critical', 'high', 'medium', 'low', 'unknown'].includes(normaliseSeverity(s)), String(s));
+  for (const s of ['critical', 'HIGH', 'moderate', 'medium', 'low', 'info', undefined, 42, { toString: 0 }, Object.create(null)]) {
+    assert.ok(['critical', 'high', 'medium', 'low', 'unknown'].includes(normaliseSeverity(s)), typeof s === 'string' ? s : typeof s);
   }
 });
 
