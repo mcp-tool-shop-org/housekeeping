@@ -52,7 +52,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "77f9dd150d7f813c62727643daa2b8ec2841fa1e9c9fe83b08ccf50da167047e",
+          "hash": "167916a2476851b32a7a08a697167937a6da11d2b35dc052eb2526f8b1f9c452",
           "path": "CHANGELOG.md"
         },
         {
@@ -156,11 +156,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "9828a4c3f0a674de76535ae65fb843b9bcca54308eb2ce45df2db08585b93619",
+          "hash": "f014161c7394930367d1980fed5604adf225218c91fabb2938feb4851529e3e8",
           "path": "package-lock.json"
         },
         {
-          "hash": "e04a6658d47a1ea6d7d72d4c472ade12b76fc2c911fceca1fc4756a6491a2170",
+          "hash": "fca88fc6fd010a117b379931daf765a3421bca4c1eff2cb2c74765a6953c7ec1",
           "path": "package.json"
         }
       ],
@@ -2010,7 +2010,7 @@
               "line": 1453
             }
           ],
-          "hash": "3dae60fa6f277289831bcfd0158c3bd50c5204aa7a6ac1d303c8b801112f4836",
+          "hash": "d00d554ace8fd5c5c1bfd79b2f2a205dfc83f765f5f38928c624fdb18d1b5107",
           "importNames": [
             {
               "form": "import",
@@ -5995,7 +5995,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "9b6dc5c8b4c2342d25cd15bb885abd4298346f75",
+    "commit": "45ee14edbe08fe11545ce533e733bcbe43fd35a6",
     "tracked": 103
   },
   "landings": [
@@ -6425,7 +6425,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.6.3"
+      "version": "1.6.4"
     },
     {
       "name": "site",
@@ -6560,7 +6560,7 @@
       "name": "@mcptoolshop/housekeeping",
       "purl": "pkg:npm/%40mcptoolshop/housekeeping",
       "repository": "https://github.com/mcp-tool-shop-org/housekeeping",
-      "version": "1.6.3"
+      "version": "1.6.4"
     }
   ],
   "submodules": [],

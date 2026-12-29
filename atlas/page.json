@@ -35,80 +35,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 6,
+      "added": 0,
       "assigned": 0,
-      "changed": 15,
+      "changed": 4,
       "moved": 0,
-      "parts": 4,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/collect-dag.test.mjs",
-          "test/collect-workflow-graphql.test.mjs",
-          "test/gh-fetch.test.mjs",
-          "test/schema-indexes.test.mjs",
-          "test/site-a11y.test.mjs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "test/collect-dag.test.mjs",
-          "test/collect-workflow-graphql.test.mjs",
-          "test/gh-fetch.test.mjs",
-          "test/schema-indexes.test.mjs",
-          "test/site-a11y.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": ".github/workflows/ci.yml is now also read by test/collect-dag.test.mjs.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/collect-dag.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now also read by test/collect-workflow-graphql.test.mjs.",
-        "subjects": [
-          "README.md",
-          "test/collect-workflow-graphql.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "package-lock.json is now also read by test/collect-dag.test.mjs and test/schema-indexes.test.mjs.",
-        "subjects": [
-          "package-lock.json",
-          "test/collect-dag.test.mjs",
-          "test/schema-indexes.test.mjs"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 3 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
         "kind": "counts",
-        "sentence": "6 files added and 15 changed content, across 4 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 4 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "714aa777c0ccc63f35307ccba70f93db96143f62",
-      "generatedAt": "2026-12-08T16:11:43.539Z"
+      "commit": "9b6dc5c8b4c2342d25cd15bb885abd4298346f75",
+      "generatedAt": "2026-12-29T18:51:33.444Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -132,7 +78,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "9b6dc5c8b4c2342d25cd15bb885abd4298346f75",
+  "commit": "45ee14edbe08fe11545ce533e733bcbe43fd35a6",
   "defaultBranch": "main",
   "derived": "6 parts, mostly JavaScript (55 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
@@ -417,7 +363,7 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T18:51:33.444Z",
+  "generatedAt": "2026-12-29T18:57:41.987Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
     "1 write and 42 reads go to a path their caller passes, not to this repository.",

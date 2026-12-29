@@ -3,6 +3,20 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.4] - 2026-12-29
+
+### Performance
+- Added 22 snapshot-scoped SQLite indexes plus composite `(snapshot_id, run_id)` indexes to eliminate full-table scans during reporting and analysis (#28)
+- Replaced subprocess `gh api` calls with native Node `fetch`, a one-time `gh auth token` fetch, and a configurable `HK_GH_CONCURRENCY` limiter (#28)
+- Added DAG-scheduled `sweep()` execution and parallelized 5 inner collection loops (`4.26x` speedup on mocked full sweeps) (#28)
+
+### Security
+- Parameterized GraphQL queries with `$variables` instead of string interpolation (#28)
+- Updated transitive `hono` and `postcss-selector-parser` lockfile entries to clear dependency audit advisories (`0` root / `0` site vulnerabilities) (#28)
+
+### Accessibility & Site
+- Upgraded `site/` to `@mcptoolshop/site-theme` `^2.4.1`, added scoped dark/light WCAG 2.2 AA contrast tokens, fixed `.expressive-code .copy button` visibility (`opacity: 1`), added `Search.astro`, and added `test/site-a11y.test.mjs` coverage (#28)
+
 ## [1.6.3] - 2026-12-08
 
 ### Fixed
