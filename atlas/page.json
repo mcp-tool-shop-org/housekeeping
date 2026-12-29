@@ -35,9 +35,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 6,
       "assigned": 0,
-      "changed": 13,
+      "changed": 15,
       "moved": 0,
       "parts": 4,
       "removed": 0,
@@ -46,111 +46,95 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "CI's pull request trigger now also names `eslint.config.mjs`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `eslint.config.mjs`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also runs test/actions-cost.test.mjs, test/atlas-cli.test.mjs, test/atlas-map.test.mjs and 29 more.",
+        "sentence": "CI now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "test/actions-cost.test.mjs",
-          "test/atlas-cli.test.mjs",
-          "test/atlas-map.test.mjs",
-          "test/atlas-rules.test.mjs",
-          "test/audit-gate.test.mjs",
-          "test/branches.test.mjs",
-          "test/checker-invoked.test.mjs",
-          "test/ci-failing.test.mjs",
-          "test/cli.test.mjs",
-          "test/config.test.mjs",
-          "test/cost-rules.test.mjs",
-          "test/deploy-rules.test.mjs",
-          "test/deploy-settings.test.mjs",
-          "test/door-findings.test.mjs",
-          "test/errors.test.mjs",
-          "test/failed-step.test.mjs",
-          "test/fuzz/",
-          "test/handbook-sidebar.test.mjs",
-          "test/inspect-workflow.test.mjs",
-          "test/lockfile-audit.test.mjs",
-          "test/mcp.test.mjs",
-          "test/paths.test.mjs",
-          "test/pnpm-lockfile.test.mjs",
-          "test/queue.test.mjs",
-          "test/rate-limit.test.mjs",
-          "test/required-checks.test.mjs",
-          "test/schedule-gaps.test.mjs",
-          "test/snapshot-dedupe.test.mjs",
-          "test/sweep-failure.test.mjs",
-          "test/verify-findings.mjs",
-          "test/wf-tag-only-paths-filter.test.mjs",
-          "test/workspace-root.test.mjs"
+          "test/collect-dag.test.mjs",
+          "test/collect-workflow-graphql.test.mjs",
+          "test/gh-fetch.test.mjs",
+          "test/schema-indexes.test.mjs",
+          "test/site-a11y.test.mjs"
         ]
       },
       {
         "kind": "door",
-        "sentence": "And 6 more changes to doors.",
-        "subjects": []
+        "sentence": "Release now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "test/collect-dag.test.mjs",
+          "test/collect-workflow-graphql.test.mjs",
+          "test/gh-fetch.test.mjs",
+          "test/schema-indexes.test.mjs",
+          "test/site-a11y.test.mjs"
+        ]
       },
       {
         "kind": "landing",
-        "sentence": ".github/workflows/ci.yml is now also read by test/fuzz/fuzz.property.test.js.",
+        "sentence": ".github/workflows/ci.yml is now also read by test/collect-dag.test.mjs.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "test/fuzz/fuzz.property.test.js"
+          "test/collect-dag.test.mjs"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "CHANGELOG.md is now read by .github/workflows/release.yml.",
+        "sentence": "README.md is now also read by test/collect-workflow-graphql.test.mjs.",
         "subjects": [
-          "CHANGELOG.md",
-          ".github/workflows/release.yml"
+          "README.md",
+          "test/collect-workflow-graphql.test.mjs"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "package-lock.json is now also read by test/fuzz/fuzz.property.test.js.",
+        "sentence": "package-lock.json is now also read by test/collect-dag.test.mjs and test/schema-indexes.test.mjs.",
         "subjects": [
           "package-lock.json",
-          "test/fuzz/fuzz.property.test.js"
+          "test/collect-dag.test.mjs",
+          "test/schema-indexes.test.mjs"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "And 1 more new writer or reader of a place.",
+        "sentence": "And 3 more new writers and readers of places.",
         "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "5 files added and 13 changed content, across 4 parts.",
+        "sentence": "6 files added and 15 changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a4d9f2a79a95ee9af5b25eb36c300248d4825bb9",
-      "generatedAt": "2026-12-06T07:53:33.200Z"
+      "commit": "714aa777c0ccc63f35307ccba70f93db96143f62",
+      "generatedAt": "2026-12-08T16:11:43.539Z"
     },
     "unchanged": false
   },
-  "changesTogether": [],
+  "changesTogether": [
+    {
+      "a": "src/load.mjs",
+      "b": "src/workflow-risks.mjs",
+      "either": 8,
+      "partLabels": [
+        "src",
+        "src"
+      ],
+      "parts": [
+        "src",
+        "src"
+      ],
+      "relation": "inside",
+      "shared": 4
+    }
+  ],
   "changesTogetherNote": [
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
+    "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "714aa777c0ccc63f35307ccba70f93db96143f62",
+  "commit": "9b6dc5c8b4c2342d25cd15bb885abd4298346f75",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly JavaScript (50 files), CSS (2), TypeScript (2) and Astro (1). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
+  "derived": "6 parts, mostly JavaScript (55 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
     {
       "checks": [
@@ -179,7 +163,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 32
+          "files": 37
         }
       ],
       "runs": [
@@ -192,6 +176,8 @@
         "test/checker-invoked.test.mjs",
         "test/ci-failing.test.mjs",
         "test/cli.test.mjs",
+        "test/collect-dag.test.mjs",
+        "test/collect-workflow-graphql.test.mjs",
         "test/config.test.mjs",
         "test/cost-rules.test.mjs",
         "test/deploy-rules.test.mjs",
@@ -200,6 +186,7 @@
         "test/errors.test.mjs",
         "test/failed-step.test.mjs",
         "test/fuzz/",
+        "test/gh-fetch.test.mjs",
         "test/handbook-sidebar.test.mjs",
         "test/inspect-workflow.test.mjs",
         "test/lockfile-audit.test.mjs",
@@ -210,14 +197,16 @@
         "test/rate-limit.test.mjs",
         "test/required-checks.test.mjs",
         "test/schedule-gaps.test.mjs",
+        "test/schema-indexes.test.mjs",
+        "test/site-a11y.test.mjs",
         "test/snapshot-dedupe.test.mjs",
         "test/sweep-failure.test.mjs",
         "test/verify-findings.mjs",
         "test/wf-tag-only-paths-filter.test.mjs",
         "test/workspace-root.test.mjs"
       ],
-      "runsCount": 32,
-      "runsMore": 29,
+      "runsCount": 37,
+      "runsMore": 34,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -253,7 +242,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 32
+          "files": 37
         }
       ],
       "runs": [
@@ -267,6 +256,8 @@
         "test/checker-invoked.test.mjs",
         "test/ci-failing.test.mjs",
         "test/cli.test.mjs",
+        "test/collect-dag.test.mjs",
+        "test/collect-workflow-graphql.test.mjs",
         "test/config.test.mjs",
         "test/cost-rules.test.mjs",
         "test/deploy-rules.test.mjs",
@@ -275,6 +266,7 @@
         "test/errors.test.mjs",
         "test/failed-step.test.mjs",
         "test/fuzz/",
+        "test/gh-fetch.test.mjs",
         "test/handbook-sidebar.test.mjs",
         "test/inspect-workflow.test.mjs",
         "test/lockfile-audit.test.mjs",
@@ -285,14 +277,16 @@
         "test/rate-limit.test.mjs",
         "test/required-checks.test.mjs",
         "test/schedule-gaps.test.mjs",
+        "test/schema-indexes.test.mjs",
+        "test/site-a11y.test.mjs",
         "test/snapshot-dedupe.test.mjs",
         "test/sweep-failure.test.mjs",
         "test/verify-findings.mjs",
         "test/wf-tag-only-paths-filter.test.mjs",
         "test/workspace-root.test.mjs"
       ],
-      "runsCount": 33,
-      "runsMore": 30,
+      "runsCount": 38,
+      "runsMore": 35,
       "sends": [
         "publishes to npm",
         "creates a GitHub release",
@@ -317,7 +311,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 6
         }
       ],
       "runs": [
@@ -423,14 +417,13 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T16:11:43.539Z",
+  "generatedAt": "2026-12-29T18:51:33.444Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
-    "1 write and 41 reads go to a path their caller passes, not to this repository.",
+    "1 write and 42 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.",
-    "1 write goes to a temporary directory, not to this repository.",
-    "6 commands are built at run time and not followed, 1 of them in tests.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "3 commands are built at run time and not followed, 1 of them in tests.",
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -454,9 +447,9 @@
   "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": "An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules.",
   "summaryFrom": "person",
-  "testFiles": 32,
+  "testFiles": 37,
   "testedBy": {
-    "src": 31
+    "src": 34
   },
   "testedCodeParts": 1,
   "unnamedWrites": 3,

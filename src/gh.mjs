@@ -1,31 +1,130 @@
-// Thin transport over the already-authenticated `gh` CLI.
-// Deliberately NOT a new MCP server: `gh` already holds the org-scoped token,
-// so sourcing it avoids minting/storing any new credential in this repo.
-import { execFile, execFileSync } from 'node:child_process';
+// Native Node fetch transport for the GitHub REST & GraphQL APIs.
+// Deliberately NOT a new MCP server: the org-scoped token is read once from
+// GH_TOKEN / GITHUB_TOKEN or a single `gh auth token` lookup, avoiding storing
+// any new credential in this repo while eliminating per-request subprocesses
+// and temp files.
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { verbose } from './log.mjs';
 
 const pexec = promisify(execFile);
-const TMP = mkdtempSync(join(tmpdir(), 'hk-'));
-let GH = null;
 
-export function resolveGh() {
-  if (GH) return GH;
-  if (process.env.GH_PATH) return (GH = process.env.GH_PATH);
-  try {
-    const out = execFileSync(process.platform === 'win32' ? 'where' : 'which', ['gh'], {
-      encoding: 'utf8', shell: true,
-    });
-    GH = out.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0];
-  } catch { GH = 'gh'; }
-  return GH;
+let GH = null;
+let ghResolvePromise = null;
+let tokenPromise = null;
+
+// ---- shared GitHub concurrency limiter ----------------------------------
+//
+// Bounds total in-flight GitHub HTTP requests across all concurrent sweep
+// passes. Slots are acquired per HTTP attempt and released in `finally` before
+// any retry sleep or follow-up `budget()` probe so `HK_GH_CONCURRENCY=1` can
+// never deadlock.
+
+let activeRequests = 0;
+const waitQueue = [];
+
+function maxConcurrency() {
+  const raw = process.env.HK_GH_CONCURRENCY;
+  if (raw === undefined || raw === '') return 10;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.max(1, Math.floor(n)) : 10;
 }
 
-const MAX_BUF = 64 * 1024 * 1024;
-let seq = 0;
+async function acquireSlot() {
+  if (activeRequests < maxConcurrency()) {
+    activeRequests++;
+    return;
+  }
+  await new Promise(resolve => waitQueue.push(resolve));
+}
+
+function releaseSlot() {
+  if (waitQueue.length > 0 && activeRequests <= maxConcurrency()) {
+    const next = waitQueue.shift();
+    next();
+  } else {
+    activeRequests = Math.max(0, activeRequests - 1);
+  }
+}
+
+async function withLimit(fn) {
+  await acquireSlot();
+  try {
+    return await fn();
+  } finally {
+    releaseSlot();
+  }
+}
+
+/** Reset cached process-wide transport state between unit tests. */
+export function resetTransportForTest() {
+  GH = null;
+  ghResolvePromise = null;
+  tokenPromise = null;
+  activeRequests = 0;
+  waitQueue.length = 0;
+}
+
+export async function resolveGh() {
+  if (GH) return GH;
+  if (process.env.GH_PATH) return (GH = process.env.GH_PATH);
+  if (!ghResolvePromise) {
+    ghResolvePromise = pexec(process.platform === 'win32' ? 'where' : 'which', ['gh'], {
+      encoding: 'utf8', windowsHide: true,
+    })
+      .then(({ stdout }) => stdout.split(/\r?\n/).map(s => s.trim()).filter(Boolean)[0] || 'gh')
+      .catch(() => 'gh')
+      .then(bin => {
+        GH = bin;
+        ghResolvePromise = null;
+        return bin;
+      });
+  }
+  return ghResolvePromise;
+}
+
+async function resolveToken() {
+  if (!tokenPromise) {
+    tokenPromise = (async () => {
+      const fromEnv = (process.env.GH_TOKEN || process.env.GITHUB_TOKEN || '').trim();
+      if (fromEnv) return fromEnv;
+      const bin = await resolveGh();
+      const { stdout } = await pexec(bin, ['auth', 'token'], {
+        encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 20,
+      });
+      const tok = String(stdout ?? '').trim();
+      if (!tok) throw new Error('gh auth token returned empty output; set GH_TOKEN or run `gh auth login`');
+      return tok;
+    })().catch(err => {
+      tokenPromise = null;
+      throw err;
+    });
+  }
+  return tokenPromise;
+}
+
+function apiBaseUrl() {
+  const override = (process.env.HK_GITHUB_API_URL || '').trim();
+  if (override) return override.replace(/\/+$/, '');
+  const host = (process.env.GH_HOST || '').trim();
+  if (host && host.toLowerCase() !== 'github.com') {
+    const bare = host.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+    return `https://${bare}/api/v3`;
+  }
+  return 'https://api.github.com';
+}
+
+function restUrl(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  const clean = String(path).replace(/^\/+/, '');
+  return `${apiBaseUrl()}/${clean}`;
+}
+
+function graphqlUrl() {
+  const base = apiBaseUrl();
+  if (/\/api\/v3$/i.test(base)) return `${base.slice(0, -3)}/graphql`;
+  return `${base}/graphql`;
+}
 
 // ---- rate limiting ------------------------------------------------------
 //
@@ -69,9 +168,9 @@ export function looksRateLimited(text) {
 // A gateway error is GitHub failing, not GitHub answering: nothing was read, so
 // a retry cannot double-count anything, and every call here is a read. Two
 // sweeps on 2026-09-30 each died on a lone "gh: HTTP 502" at a different page,
-// and a third on "unexpected end of JSON input" -- gh's wording for a body cut
-// off mid-stream, the same server-side timeout arriving by a different road.
-const TRANSIENT_TEXT = /HTTP 50[234]\b|unexpected end of JSON input/;
+// and a third on "unexpected end of JSON input" -- a body cut off mid-stream,
+// the same server-side timeout arriving by a different road.
+const TRANSIENT_TEXT = /HTTP 50[234]\b|unexpected end of JSON input/i;
 
 /** Does this failure look like a transient gateway error? Pure. */
 export function looksTransient(text) {
@@ -84,14 +183,178 @@ export function backoffMs(attempt, base = 2000, cap = 60000) {
   return Math.round(exp / 2 + Math.random() * (exp / 2));
 }
 
+function retryBaseMs() {
+  const raw = process.env.HK_GH_BACKOFF_MS;
+  if (raw === undefined || raw === '') return 2000;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : 2000;
+}
+
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function extractMessage(text) {
+  try {
+    const parsed = JSON.parse(text);
+    if (typeof parsed?.message === 'string' && parsed.message.trim()) return parsed.message.trim();
+  } catch { /* non-JSON body */ }
+  return String(text ?? '').trim().slice(0, 200);
+}
+
+function safeParseJson(text) {
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+function parseRetryAfterMs(headers, text) {
+  const header = headers?.get('retry-after');
+  if (header !== null && header !== undefined && header !== '') {
+    const secs = Number(header);
+    if (Number.isFinite(secs) && secs >= 0) return secs * 1000;
+    const when = Date.parse(header);
+    if (Number.isFinite(when)) return Math.max(0, when - Date.now());
+  }
+  const hinted = RETRY_AFTER.exec(String(text ?? ''));
+  if (hinted) return Number(hinted[1]) * 1000;
+  return null;
+}
+
+function isRateLimitResponse(status, headers, text) {
+  if (status === 429) return true;
+  if (status !== 403) return false;
+  if (headers.get('x-ratelimit-remaining') === '0') return true;
+  if (headers.get('retry-after') !== null) return true;
+  return looksRateLimited(text);
+}
+
+async function handleRateLimit(headers, text, attempt, retries, checkQuota) {
+  const remHeader = headers?.get('x-ratelimit-remaining');
+  if (remHeader !== null && remHeader !== undefined && remHeader !== '') {
+    const rem = Number(remHeader);
+    if (Number.isFinite(rem) && rem < 50) {
+      const resetSec = Number(headers.get('x-ratelimit-reset'));
+      const waitMs = Number.isFinite(resetSec) && resetSec > 0
+        ? Math.max(0, resetSec * 1000 - Date.now()) : 0;
+      const limit = headers.get('x-ratelimit-limit') || '?';
+      throw new RateLimitError('primary', waitMs, `core ${rem}/${limit}`);
+    }
+  } else if (checkQuota) {
+    const b = await budget().catch(() => null);
+    if (b && b.core.remaining < 50) {
+      const waitMs = Math.max(0, b.core.reset * 1000 - Date.now());
+      throw new RateLimitError('primary', waitMs, `core ${b.core.remaining}/${b.core.limit}`);
+    }
+  }
+  if (attempt >= retries) {
+    throw new RateLimitError('secondary', 0, `gave up after ${retries + 1} attempts`);
+  }
+  const hintedMs = parseRetryAfterMs(headers, text);
+  await sleep(hintedMs !== null ? hintedMs : backoffMs(attempt, retryBaseMs()));
+}
+
+/**
+ * Execute one GitHub HTTP request with shared concurrency limiting and retries
+ * on transient 502/503/504 errors, truncated JSON, and secondary rate limits.
+ * Never logs Authorization headers or GraphQL bodies.
+ */
+async function ghRequest(url, {
+  method = 'GET',
+  body = undefined,
+  retries = 4,
+  throwOnHttpError = true,
+  expectJson = false,
+  checkQuota = true,
+  logTarget = null,
+} = {}) {
+  const target = logTarget ?? url.replace(/^https?:\/\/[^/]+/, '');
+  verbose('[gh]', method, target);
+
+  for (let attempt = 0; ; attempt++) {
+    let status, statusText, headers, text;
+    try {
+      const token = await resolveToken();
+      const reqHeaders = {
+        authorization: `Bearer ${token}`,
+        accept: 'application/vnd.github+json',
+        'x-github-api-version': '2022-11-28',
+        'user-agent': 'housekeeping',
+      };
+      if (body !== undefined) reqHeaders['content-type'] = 'application/json';
+
+      const res = await withLimit(async () => {
+        const response = await fetch(url, {
+          method,
+          headers: reqHeaders,
+          body,
+        });
+        const responseText = await response.text();
+        return {
+          status: response.status,
+          statusText: response.statusText,
+          headers: response.headers,
+          text: responseText,
+        };
+      });
+      ({ status, statusText, headers, text } = res);
+    } catch (e) {
+      if (e?.isRateLimit) throw e;
+      const msg = String(e?.message ?? e);
+      if (looksTransient(msg) && attempt < retries) {
+        await sleep(backoffMs(attempt, retryBaseMs()));
+        continue;
+      }
+      throw e;
+    }
+
+    if (status === 502 || status === 503 || status === 504) {
+      if (attempt < retries) {
+        await sleep(backoffMs(attempt, retryBaseMs()));
+        continue;
+      }
+      if (!throwOnHttpError) {
+        return { status, headers, text, json: safeParseJson(text) };
+      }
+      const detail = extractMessage(text) || statusText || 'Gateway Error';
+      throw new Error(`HTTP ${status}: ${detail}`);
+    }
+
+    if (isRateLimitResponse(status, headers, text)) {
+      await handleRateLimit(headers, text, attempt, retries, checkQuota);
+      continue;
+    }
+
+    if (status < 200 || status >= 300) {
+      if (!throwOnHttpError) {
+        return { status, headers, text, json: safeParseJson(text) };
+      }
+      const detail = extractMessage(text) || statusText || 'Request Failed';
+      throw new Error(`HTTP ${status}: ${detail}`);
+    }
+
+    if (expectJson) {
+      try {
+        const json = JSON.parse(text);
+        return { status, headers, text, json };
+      } catch (e) {
+        if (looksTransient(e.message) && attempt < retries) {
+          await sleep(backoffMs(attempt, retryBaseMs()));
+          continue;
+        }
+        throw e;
+      }
+    }
+
+    return { status, headers, text, json: safeParseJson(text) };
+  }
+}
 
 /** Current quota. `rate_limit` is explicitly exempt, so this is free to call. */
 export async function budget() {
-  const { stdout } = await pexec(resolveGh(), ['api', 'rate_limit'], {
-    maxBuffer: 1 << 20, windowsHide: true,
+  const { json } = await ghRequest(restUrl('rate_limit'), {
+    expectJson: true,
+    checkQuota: false,
+    logTarget: 'rate_limit',
   });
-  const d = JSON.parse(stdout).resources;
+  const d = json.resources;
   return { core: d.core, graphql: d.graphql, checkedAt: Date.now() };
 }
 
@@ -125,12 +388,13 @@ export async function preflight({ rest: needRest = 200, graphql: needGraphql = 2
   // exempt and therefore useless as a canary; `user` is the cheapest endpoint
   // that is not.
   try {
-    await pexec(resolveGh(), ['api', 'user', '--jq', '.login'], {
-      maxBuffer: 1 << 20, windowsHide: true,
+    await ghRequest(restUrl('user'), {
+      retries: 0,
+      checkQuota: false,
+      logTarget: 'user',
     });
   } catch (e) {
-    const text = `${e.stdout ?? ''}${e.stderr ?? ''}${e.message ?? ''}`;
-    if (looksRateLimited(text)) {
+    if (e?.isRateLimit || looksRateLimited(e?.message)) {
       return { ...out, ok: false, limit: 'secondary' };
     }
     // Anything else (auth, network) is not ours to judge -- let the sweep try
@@ -139,66 +403,84 @@ export async function preflight({ rest: needRest = 200, graphql: needGraphql = 2
   return out;
 }
 
-/**
- * Run `gh` with retry on throttling. Primary exhaustion throws immediately
- * (waiting could be an hour); secondary backs off and retries.
- */
-async function ghExec(args, { retries = 4, maxBuffer = MAX_BUF } = {}) {
-  // The subcommand and its target only. A GraphQL body lives in a temp file
-  // and is never echoed; `gh` holds the token, so no argument here can be one.
-  verbose('[gh]', args.slice(0, 2).join(' '));
-  for (let attempt = 0; ; attempt++) {
-    try {
-      return await pexec(resolveGh(), args, { maxBuffer, windowsHide: true });
-    } catch (e) {
-      const text = `${e.stdout ?? ''}${e.stderr ?? ''}${e.message ?? ''}`;
-      if (looksTransient(text) && attempt < retries) {
-        await sleep(backoffMs(attempt));
-        continue;
-      }
-      if (!looksRateLimited(text)) throw e;
-
-      const b = await budget().catch(() => null);
-      if (b && b.core.remaining < 50) {
-        const waitMs = Math.max(0, b.core.reset * 1000 - Date.now());
-        throw new RateLimitError('primary', waitMs, `core ${b.core.remaining}/${b.core.limit}`);
-      }
-      if (attempt >= retries) {
-        throw new RateLimitError('secondary', 0, `gave up after ${retries + 1} attempts`);
-      }
-      const hinted = RETRY_AFTER.exec(text);
-      await sleep(hinted ? Number(hinted[1]) * 1000 : backoffMs(attempt));
-    }
-  }
-}
-
-
-/** POST a GraphQL document. Body goes through a temp file so query size is unbounded. */
+/** POST a GraphQL document directly in memory (no temp files or subprocesses). */
 export async function graphql(query, variables = {}) {
-  const file = join(TMP, `q${seq++}.json`);
-  writeFileSync(file, JSON.stringify({ query, variables }));
-  const { stdout } = await ghExec(['api', 'graphql', '--input', file]);
-  const body = JSON.parse(stdout);
-  // GraphQL returns 200 with partial data + errors. Surface them, keep the data.
-  if (body.errors?.length) {
-    const fatal = !body.data;
-    const msg = body.errors.map(e => e.message).join('; ');
-    if (fatal) throw new Error(`GraphQL: ${msg}`);
-    body._softErrors = msg;
+  const payload = JSON.stringify({ query, variables });
+  const retries = 4;
+  for (let attempt = 0; ; attempt++) {
+    const { headers, text, json: body } = await ghRequest(graphqlUrl(), {
+      method: 'POST',
+      body: payload,
+      expectJson: true,
+      logTarget: 'graphql',
+    });
+    // GraphQL returns 200 with partial data + errors. Surface them, keep the data.
+    if (body?.errors?.length) {
+      const fatal = !body.data;
+      const msg = body.errors.map(e => e.message).join('; ');
+      if (fatal) {
+        const rateLimited = body.errors.some(e => e?.type === 'RATE_LIMITED' || looksRateLimited(e?.message));
+        if (rateLimited) {
+          await handleRateLimit(headers, text, attempt, retries, true);
+          continue;
+        }
+        throw new Error(`GraphQL: ${msg}`);
+      }
+      body._softErrors = msg;
+    }
+    return body;
   }
-  return body;
 }
 
 export async function rest(path) {
-  const { stdout } = await ghExec(['api', path, '--cache', '0']);
-  return JSON.parse(stdout);
+  const { json } = await ghRequest(restUrl(path), {
+    expectJson: true,
+    logTarget: String(path),
+  });
+  return json;
 }
 
-// Paginated GET. `gh api --paginate` merges top-level JSON arrays, which is
-// what every endpoint we page over returns. Read-only, like rest().
+function nextLinkUrl(linkHeader, currentUrl) {
+  if (!linkHeader) return null;
+  for (const part of linkHeader.split(',')) {
+    const m = /<([^>]+)>\s*;\s*([^,]*)/.exec(part);
+    if (!m) continue;
+    if (/\brel\s*=\s*(?:"next"|next(?:\s|;|$))/i.test(m[2])) {
+      const next = new URL(m[1], currentUrl);
+      const base = new URL(currentUrl);
+      if (next.origin !== base.origin) {
+        throw new Error(`Refusing cross-origin pagination link: ${next.origin}`);
+      }
+      return next.href;
+    }
+  }
+  return null;
+}
+
+// Paginated GET following RFC 5988 `Link` headers (`rel="next"`), merging
+// top-level JSON arrays identically to `gh api --paginate`.
 export async function restPaged(path) {
-  const { stdout } = await ghExec(['api', path, '--paginate', '--cache', '0']);
-  return JSON.parse(stdout);
+  const merged = [];
+  const seen = new Set();
+  let url = restUrl(path);
+  let pageCount = 0;
+  let single = null;
+
+  while (url && !seen.has(url)) {
+    seen.add(url);
+    const { headers, json } = await ghRequest(url, {
+      expectJson: true,
+      logTarget: pageCount === 0 ? String(path) : url.replace(/^https?:\/\/[^/]+/, ''),
+    });
+    pageCount++;
+    if (Array.isArray(json)) {
+      merged.push(...json);
+    } else if (pageCount === 1) {
+      single = json;
+    }
+    url = nextLinkUrl(headers.get('link'), url);
+  }
+  return single !== null && merged.length === 0 ? single : merged;
 }
 
 // Some GitHub endpoints answer with a bare 204 or 404 and no body, so neither
@@ -206,16 +488,17 @@ export async function restPaged(path) {
 // makes "enabled" and "disabled" indistinguishable. Return the status instead.
 export async function restStatus(path) {
   try {
-    const { stdout } = await ghExec(['api', path, '-i', '--cache', '0']);
-    const m = /^HTTP\/[\d.]+ (\d{3})/m.exec(stdout);
-    return m ? Number(m[1]) : null;
+    const { status } = await ghRequest(restUrl(path), {
+      throwOnHttpError: false,
+      logTarget: String(path),
+    });
+    return status;
   } catch (e) {
     // A throttled probe is NOT a 404. Returning null here would tell the caller
     // "this endpoint says disabled", which is how a rate limit becomes a wrong
     // finding. Let it propagate.
-    if (e.isRateLimit) throw e;
-    const m = /^HTTP\/[\d.]+ (\d{3})/m.exec(String(e.stdout ?? '') + String(e.stderr ?? ''));
-    return m ? Number(m[1]) : null;
+    if (e?.isRateLimit) throw e;
+    return null;
   }
 }
 
@@ -235,10 +518,10 @@ export function parseIncluded(text) {
   const split = /\r?\n\r?\n/.exec(s.slice(m.index));
   let body = null;
   if (split) {
-    const rest = s.slice(m.index + split.index + split[0].length);
-    const end = Math.max(rest.lastIndexOf('}'), rest.lastIndexOf(']'));
+    const restText = s.slice(m.index + split.index + split[0].length);
+    const end = Math.max(restText.lastIndexOf('}'), restText.lastIndexOf(']'));
     if (end >= 0) {
-      try { body = JSON.parse(rest.slice(0, end + 1)); } catch { body = null; }
+      try { body = JSON.parse(restText.slice(0, end + 1)); } catch { body = null; }
     }
   }
   return { status: Number(m[1]), body };
@@ -255,17 +538,21 @@ export function parseIncluded(text) {
  */
 export async function restWithStatus(path) {
   try {
-    const { stdout } = await ghExec(['api', path, '-i', '--cache', '0']);
-    return parseIncluded(stdout);
+    const { status, json } = await ghRequest(restUrl(path), {
+      throwOnHttpError: false,
+      logTarget: String(path),
+    });
+    return { status, body: json };
   } catch (e) {
-    if (e.isRateLimit) throw e;
-    return parseIncluded(String(e.stdout ?? '') + String(e.stderr ?? ''));
+    if (e?.isRateLimit) throw e;
+    return { status: null, body: null };
   }
 }
 
-export function whoami() {
+export async function whoami() {
   try {
-    return execFileSync(resolveGh(), ['api', 'user', '--jq', '.login'], { encoding: 'utf8' }).trim();
+    const d = await rest('user');
+    return d?.login ? String(d.login).trim() : 'unknown';
   } catch { return 'unknown'; }
 }
 
