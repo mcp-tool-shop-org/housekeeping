@@ -1,6 +1,6 @@
 # housekeeping: how it works
 
-Mapped at 2026-12-29 from commit 9b6dc5c by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 45ee14e by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,15 +8,9 @@ An operational-health warehouse for a GitHub organization: one sweep into SQLite
 
 6 parts, mostly JavaScript (55 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-12-08 (714aa77)
+## What changed since 2026-12-29 (9b6dc5c)
 
-- CI now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.
-- Release now also runs test/collect-dag.test.mjs, test/collect-workflow-graphql.test.mjs, test/gh-fetch.test.mjs and 2 more.
-- .github/workflows/ci.yml is now also read by test/collect-dag.test.mjs.
-- README.md is now also read by test/collect-workflow-graphql.test.mjs.
-- package-lock.json is now also read by test/collect-dag.test.mjs and test/schema-indexes.test.mjs.
-- And 3 more new writers and readers of places.
-- 6 files added and 15 changed content, across 4 parts.
+Nothing structural changed since 2026-12-29; 4 files changed content.
 
 ## What comes in
 
