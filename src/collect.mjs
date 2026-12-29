@@ -922,12 +922,10 @@ export async function collectSecurity(org, repos, opts = {}) {
 // that exists nowhere else. So the head commit is kept beside each PR's
 // headRefOid, and the loader tells the two apart.
 //
-// Cost: one GraphQL query per non-archived, non-empty repo, plus one per
+// Cost: one GraphQL query per six active repos, plus one per
 // further 100 branches. Measured 2026-10-11 by rateLimit(dryRun): 1 point per
 // repo at first:100 with five associated PRs per branch (8 repos: 8 points).
-const BRANCH_QUERY = `
-query($owner:String!, $name:String!, $cursor:String) {
-  repository(owner:$owner, name:$name) {
+const BRANCH_FIELDS = `{
     deleteBranchOnMerge
     refs(refPrefix:"refs/heads/", first:100, after:$cursor) {
       totalCount
@@ -940,19 +938,38 @@ query($owner:String!, $name:String!, $cursor:String) {
         }
       }
     }
-  }
-}`;
+  }`;
+
+async function branchPage(query, owner, batch, cursor = null) {
+  const variables = { owner, cursor };
+  const names = batch.map((r, i) => {
+    const key = batch.length === 1 ? 'name' : `name${i}`;
+    variables[key] = r.name;
+    return key;
+  });
+  const params = names.map(key => `$${key}:String!`);
+  const fields = names.map((key, i) => {
+    const alias = batch.length === 1 ? '' : `r${i}:`;
+    return `${alias}repository(owner:$owner, name:$${key}) ${BRANCH_FIELDS}`;
+  });
+  const body = await query(`query($owner:String!, $cursor:String, ${params.join(',')}) { ${fields.join(' ')} }`, variables);
+  return names.map((_, i) => body.data?.[batch.length === 1 ? 'repository' : `r${i}`]);
+}
 
 export async function collectBranches(org, repos, { query = graphql, concurrency = 6 } = {}) {
   const out = {};
   const errors = [];
   const targets = repos.filter(r => !r.isArchived && !r.isEmpty);
-  const results = await pMap(targets, async r => {
+  const batches = [];
+  for (let i = 0; i < targets.length; i += 6) batches.push(targets.slice(i, i + 6));
+  const first = await pMap(batches, batch => branchPage(query, org, batch), concurrency);
+  const results = await pMap(targets, async (r, i) => {
+    const page = first[Math.floor(i / 6)];
+    if (!page.ok) throw new Error(page.error);
     const branches = [];
     let cursor = null, total, deleteOnMerge;
     for (;;) {
-      const body = await query(BRANCH_QUERY, { owner: org, name: r.name, cursor });
-      const repo = body.data?.repository;
+      const repo = cursor ? (await branchPage(query, org, [r], cursor))[0] : page.value[i % 6];
       if (!repo) throw new Error('repository not visible');
       deleteOnMerge = repo.deleteBranchOnMerge ?? null;
       total = repo.refs?.totalCount ?? 0;
@@ -1027,6 +1044,32 @@ export async function collectLockfiles(org, repos, opts = {}) {
   const out = {};                           // { repo: [ {path, sha, size, ...} ] }
   let fetched = 0, cached = 0, audited = 0, errored = 0;
 
+  // Share work within this sweep only. The next sweep must refresh advisories.
+  const pending = new Map();
+  async function inspect(r, f) {
+    let entry = cache[f.sha];
+    if (!entry) {
+      const blob = await get(`repos/${org}/${r.name}/git/blobs/${f.sha}`);
+      const text = Buffer.from(String(blob?.content ?? ''), blob?.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
+      // npm's package-lock.json or pnpm's pnpm-lock.yaml; the cache is
+      // keyed by blob SHA, so a cached entry is already the right kind's.
+      entry = readLockfile(text, f.kind, t => parseYaml(t, { logLevel: 'silent' }));
+      fetched++;
+    } else {
+      cached++;
+    }
+
+    const bulk = await audit(entry.packages);
+    const advisories = advisoriesFromBulk(entry.packages, bulk, entry.dev ?? []);
+    audited++;
+    return { entry, result: {
+      lockfile_version: entry.version,
+      packages: Object.keys(entry.packages).length,
+      counts: countBySeverity(advisories),
+      advisories,
+    } };
+  }
+
   const active = repos.filter(r => !r.isArchived);
   const repoResults = await pMap(active, async r => {
     let tree;
@@ -1041,27 +1084,11 @@ export async function collectLockfiles(org, repos, opts = {}) {
       const row = { path: f.path, sha: f.sha, size: f.size, truncated_tree: tree?.truncated === true };
       let cacheEntry = null;
       try {
-        let entry = cache[f.sha];
-        if (!entry) {
-          const blob = await get(`repos/${org}/${r.name}/git/blobs/${f.sha}`);
-          const text = Buffer.from(String(blob?.content ?? ''), blob?.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
-          // npm's package-lock.json or pnpm's pnpm-lock.yaml; the cache is
-          // keyed by blob SHA, so a cached entry is already the right kind's.
-          entry = readLockfile(text, f.kind, t => parseYaml(t, { logLevel: 'silent' }));
-          fetched++;
-        } else {
-          cached++;
-        }
+        const key = f.kind + ':' + f.sha;
+        if (!pending.has(key)) pending.set(key, inspect(r, f));
+        const { entry, result } = await pending.get(key);
         cacheEntry = [f.sha, entry];
-        const bulk = await audit(entry.packages);
-        const advisories = advisoriesFromBulk(entry.packages, bulk, entry.dev ?? []);
-        audited++;
-        Object.assign(row, {
-          lockfile_version: entry.version,
-          packages: Object.keys(entry.packages).length,
-          counts: countBySeverity(advisories),
-          advisories,
-        });
+        Object.assign(row, result);
       } catch (e) {
         // UNKNOWN, never clean: the loader writes `error` and the analyzer
         // skips the row rather than reading it as zero exposure.

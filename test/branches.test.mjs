@@ -92,10 +92,7 @@ test('collectBranches follows the cursor and skips archived and empty repos', as
 });
 
 test('an unreadable repo gets an error and no record, never an empty one', async () => {
-  const query = async (_q, v) => {
-    if (v.name === 'repo-b') throw new Error('HTTP 502');
-    return page([node('main', 'm')]);
-  };
+  const query = async () => ({ data: { r0: page([node('main', 'm')]).data.repository, r1: null } });
   const res = await collectBranches('org-x', [{ name: 'repo-a' }, { name: 'repo-b' }], { query });
   assert.equal(res.ok, false);
   assert.deepEqual(Object.keys(res.repos), ['repo-a']);

@@ -97,6 +97,23 @@ export function openDb(path = DB_PATH, { fresh = false } = {}) {
   return db;
 }
 
+// Cache documents only. Workflow classification depends on the repository.
+export function workflowParser(parse = parseYaml, limit = 512) {
+  const cache = new Map();
+  return text => {
+    if (cache.has(text)) return cache.get(text);
+    let doc;
+    try { doc = parse(text, { logLevel: 'silent' }); } catch { doc = null; }
+    if (text.length <= 65536) {
+      if (cache.size >= limit) cache.delete(cache.keys().next().value);
+      cache.set(text, doc);
+    }
+    return doc;
+  };
+}
+
+const workflowDocument = workflowParser();
+
 /**
  * Mechanically score one workflow YAML against rules/github-actions.md.
  * Regex would misread nested keys, so this parses the document properly.
@@ -116,8 +133,7 @@ export function inspectWorkflow(text, path, defaultBranch = null, atlasEnv = nul
     audit_steps_enforcing: 0, audit_steps_defanged: '',
     pages_deploy_jobs: '', environments: [], atlas_check: '', schedule_gaps: null,
   };
-  let doc;
-  try { doc = parseYaml(text, { logLevel: 'silent' }); } catch { out.state = 'parse_error'; return out; }
+  const doc = workflowDocument(text);
   if (!doc || typeof doc !== 'object') { out.state = 'parse_error'; return out; }
 
   out.state = 'ok';
@@ -451,7 +467,7 @@ export function failedStepRows(record, text) {
   let doc = null, why = null;
   if (text == null) why = 'the workflow file is not on the default branch any more';
   else {
-    try { doc = parseYaml(text, { logLevel: 'silent' }); } catch { doc = null; }
+    doc = workflowDocument(text);
     if (!doc || typeof doc !== 'object') { doc = null; why = 'the workflow file does not parse'; }
   }
   const rows = [];
@@ -516,7 +532,17 @@ export function isWorkspaceRoot(pkg, rootEntryNames = [], pnpmWorkspaceText) {
   return DECLARES_PACKAGES.test(pnpmWorkspaceText);
 }
 
+// Only a validated calendar day may contribute to a report filename.
+export function snapshotDay(value) {
+  const day = typeof value === 'string' && /^(\d{4}-\d{2}-\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.exec(value)?.[1];
+  if (!day || !Number.isFinite(Date.parse(value)) || new Date(day).toISOString().slice(0, 10) !== day) {
+    throw userError('INVALID_TIMESTAMP', 'invalid snapshot taken_at', 'use an ISO calendar date or timestamp with a time zone');
+  }
+  return day;
+}
+
 export function loadSnapshot(db, snap) {
+  snapshotDay(snap.taken_at);
   db.exec('BEGIN');
   try {
     const sid = loadSnapshotInner(db, snap);

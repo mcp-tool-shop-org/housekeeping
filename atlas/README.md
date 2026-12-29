@@ -1,21 +1,24 @@
 # housekeeping: how it works
 
-Mapped at 2026-12-29 from commit 45ee14e by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit c1a3284 by Atlas 1.28.0.
 
 ## What this is
 
 An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules. (written by a person)
 
-6 parts, mostly JavaScript (55 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
+6 parts, mostly JavaScript (56 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-12-29 (9b6dc5c)
+## What changed since 2026-12-29 (45ee14e)
 
-Nothing structural changed since 2026-12-29; 4 files changed content.
+- CI now also runs test/sweep-reuse.test.mjs.
+- Release now also runs test/sweep-reuse.test.mjs.
+- package-lock.json is now also read by test/sweep-reuse.test.mjs.
+- 1 file added and 6 changed content, across 2 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main touching 7 paths; on a push to main touching 7 paths; or by hand. Runs test/actions-cost.test.mjs, test/atlas-cli.test.mjs, test/atlas-map.test.mjs and 34 more; checks eslint.config.mjs, src/ and test/.
-2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs src/cli.mjs, test/actions-cost.test.mjs, test/atlas-cli.test.mjs and 35 more; checks eslint.config.mjs, src/ and test/.
+1. **CI.** On a pull request to main touching 7 paths; on a push to main touching 7 paths; or by hand. Runs test/actions-cost.test.mjs, test/atlas-cli.test.mjs, test/atlas-map.test.mjs and 35 more; checks eslint.config.mjs, src/ and test/.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs src/cli.mjs, test/actions-cost.test.mjs, test/atlas-cli.test.mjs and 36 more; checks eslint.config.mjs, src/ and test/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`37 22 * * 6`), Saturday at 22:37 UTC; or by hand. Runs no file this map can see.
 5. **hk** (a command people run). Runs src/cli.mjs.
@@ -23,7 +26,7 @@ Nothing structural changed since 2026-12-29; 4 files changed content.
 
 ## What happens through CI
 
-1. The workflow runs 37 files in test; it checks eslint.config.mjs in the repository root, src/ in src and test/ in test.
+1. The workflow runs 38 files in test; it checks eslint.config.mjs in the repository root, src/ in src and test/ in test.
 
 ## Who reads the results
 
@@ -31,7 +34,7 @@ CI writes nothing this map can see.
 
 ## The other doors
 
-**Release** runs src/cli.mjs, test/actions-cost.test.mjs, test/atlas-cli.test.mjs and 35 more, checks eslint.config.mjs, src/ and test/, publishes to npm, creates a GitHub release, and uploads release-assets/* and files named at run time to the release.
+**Release** runs src/cli.mjs, test/actions-cost.test.mjs, test/atlas-cli.test.mjs and 36 more, checks eslint.config.mjs, src/ and test/, publishes to npm, creates a GitHub release, and uploads release-assets/* and files named at run time to the release.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
@@ -84,7 +87,7 @@ Read those in order to follow one run of hk end to end. This path follows hk (a 
 ## What this map cannot see
 
 - 3 writes and 2 reads use paths built at run time and are not named here.
-- 1 write and 42 reads go to a path their caller passes, not to this repository.
+- 1 write and 44 reads go to a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.
 - 3 commands are built at run time and not followed, 1 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
