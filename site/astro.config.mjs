@@ -28,6 +28,9 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'handbook' } }],
         },
       ],
+      components: {
+        Search: './src/components/Search.astro',
+      },
       customCss: ['./src/styles/starlight-custom.css'],
     }),
   ],

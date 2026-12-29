@@ -161,11 +161,9 @@ export function canonicalJson(value) {
 
 /** Content identity of a snapshot: everything the sweep observed, nothing about when. */
 export function snapshotFingerprint(snapshot) {
-  const stable = Object.create(null);
+  const stable = {};
   for (const [k, v] of Object.entries(snapshot ?? {})) {
-    if (!VOLATILE_FIELDS.has(k)) {
-      Object.defineProperty(stable, k, { value: v, enumerable: true, configurable: true, writable: true });
-    }
+    if (!VOLATILE_FIELDS.has(k)) stable[k] = v;
   }
   return createHash('sha256').update(canonicalJson(stable) ?? 'null').digest('hex');
 }
@@ -250,7 +248,9 @@ async function collectRepos(org, pageSize = 8) {
 }
 
 /** Pass 2 - raw YAML for every workflow file, batched via aliased GraphQL (no per-file REST). */
-async function collectWorkflowFiles(org, repos, batchSize = 6) {
+export async function collectWorkflowFiles(org, repos, opts = {}) {
+  const { batchSize = 6, query = graphql, concurrency = 4 } =
+    typeof opts === 'number' ? { batchSize: opts } : opts;
   const targets = repos
     .map(r => ({
       name: r.name,
@@ -260,28 +260,56 @@ async function collectWorkflowFiles(org, repos, batchSize = 6) {
     }))
     .filter(t => t.files.length);
 
-  const out = new Map();
+  const batches = [];
   for (let i = 0; i < targets.length; i += batchSize) {
-    const batch = targets.slice(i, i + batchSize);
+    batches.push(targets.slice(i, i + batchSize));
+  }
+
+  let firstErr = null;
+  let completedRepos = 0;
+  const results = await pMap(batches, async batch => {
+    const varDecls = ['$owner:String!'];
+    const variables = { owner: org };
     const parts = batch.map((t, ri) => {
-      const files = t.files.slice(0, 12).map((f, fi) =>
-        `f${fi}: object(expression:"HEAD:.github/workflows/${f}") { ... on Blob { text byteSize } }`
-      ).join('\n      ');
-      return `r${ri}: repository(owner:$owner, name:${JSON.stringify(t.name)}) {\n      ${files}\n    }`;
+      const rVar = `r${ri}`;
+      varDecls.push(`$${rVar}:String!`);
+      variables[rVar] = t.name;
+      const files = t.files.slice(0, 12).map((f, fi) => {
+        const eVar = `e${ri}_${fi}`;
+        varDecls.push(`$${eVar}:String!`);
+        variables[eVar] = `HEAD:.github/workflows/${f}`;
+        return `f${fi}: object(expression:$${eVar}) { ... on Blob { text byteSize } }`;
+      }).join('\n      ');
+      return `r${ri}: repository(owner:$owner, name:$${rVar}) {\n      ${files}\n    }`;
     });
-    const body = await graphql(`query($owner:String!){\n  ${parts.join('\n  ')}\n}`, { owner: org });
-    batch.forEach((t, ri) => {
-      const node = body.data?.[`r${ri}`];
-      if (!node) return;
-      const files = t.files.slice(0, 12).map((f, fi) => ({
-        path: `.github/workflows/${f}`,
-        name: f,
-        text: node[`f${fi}`]?.text ?? null,
-        byteSize: node[`f${fi}`]?.byteSize ?? 0,
-      })).filter(f => f.text);
-      out.set(t.name, files);
-    });
-    log(`workflow files: ${Math.min(i + batchSize, targets.length)}/${targets.length} repos`);
+    try {
+      const body = await query(`query(${varDecls.join(', ')}){\n  ${parts.join('\n  ')}\n}`, variables);
+      completedRepos += batch.length;
+      log(`workflow files: ${completedRepos}/${targets.length} repos`);
+      return batch.map((t, ri) => {
+        const node = body.data?.[`r${ri}`];
+        if (!node) return [t.name, null];
+        const files = t.files.slice(0, 12).map((f, fi) => ({
+          path: `.github/workflows/${f}`,
+          name: f,
+          text: node[`f${fi}`]?.text ?? null,
+          byteSize: node[`f${fi}`]?.byteSize ?? 0,
+        })).filter(f => f.text);
+        return [t.name, files];
+      });
+    } catch (e) {
+      if (!firstErr) firstErr = e;
+      throw e;
+    }
+  }, concurrency);
+
+  if (firstErr) throw firstErr;
+  const out = new Map();
+  for (const res of results) {
+    if (!res.ok) throw new Error(res.error);
+    for (const [name, files] of res.value) {
+      if (files !== null) out.set(name, files);
+    }
   }
   return out;
 }
@@ -463,7 +491,9 @@ export function deployNeeds(files) {
  * ruleset as protection for this purpose -- the rule reads a non-zero count as
  * unknown.
  */
-export async function collectDeploySettings(org, repos, workflowFiles, { get = restWithStatus, concurrency = 8 } = {}) {
+export async function collectDeploySettings(org, repos, workflowFiles, {
+  get = restWithStatus, concurrency = 8, policyConcurrency = 6,
+} = {}) {
   const targets = repos
     .filter(r => !r.isArchived && !r.isEmpty)
     .map(r => ({ r, need: deployNeeds(workflowFiles.get(r.name)) }))
@@ -476,65 +506,94 @@ export async function collectDeploySettings(org, repos, workflowFiles, { get = r
   const results = await pMap(targets, async ({ r, need }) => {
     const base = `repos/${org}/${r.name}`;
     const rec = {};
-    if (need.pages) {
-      const { status, body } = await ask(`${base}/pages`);
-      rec.pages = {
-        status,
-        build_type: status === 200 ? (body?.build_type ?? null) : null,
-        source_branch: status === 200 ? (body?.source?.branch ?? null) : null,
-      };
-    }
-    if (need.environments.length) {
-      const named = new Set(need.environments.map(n => n.toLowerCase()));
-      const { status, body } = await ask(`${base}/environments?per_page=100`);
-      rec.environments = { status, named: need.environments, total_count: null, list: null };
-      let wantProtection = false;
-      if (status === 200 && Array.isArray(body?.environments)) {
-        rec.environments.total_count = body.total_count ?? null;
-        rec.environments.list = [];
-        for (const e of body.environments) {
-          const policy = e.deployment_branch_policy ?? null;
-          const row = {
-            name: e.name,
-            // null is GitHub's "all branches"; an object carries the two flags.
-            deployment_branch_policy: policy && {
-              protected_branches: policy.protected_branches === true,
-              custom_branch_policies: policy.custom_branch_policies === true,
-            },
-          };
-          if (named.has(String(e.name).toLowerCase()) && policy) {
-            if (policy.custom_branch_policies === true) {
-              const bp = await ask(`${base}/environments/${encodeURIComponent(e.name)}/deployment-branch-policies?per_page=100`);
-              row.branch_policies = {
+
+    const pagesTask = need.pages
+      ? ask(`${base}/pages`).then(({ status, body }) => {
+        rec.pages = {
+          status,
+          build_type: status === 200 ? (body?.build_type ?? null) : null,
+          source_branch: status === 200 ? (body?.source?.branch ?? null) : null,
+        };
+      })
+      : Promise.resolve();
+
+    const envsTask = need.environments.length
+      ? (async () => {
+        const named = new Set(need.environments.map(n => n.toLowerCase()));
+        const { status, body } = await ask(`${base}/environments?per_page=100`);
+        rec.environments = { status, named: need.environments, total_count: null, list: null };
+        let wantProtection = false;
+        const customTargets = [];
+        if (status === 200 && Array.isArray(body?.environments)) {
+          rec.environments.total_count = body.total_count ?? null;
+          rec.environments.list = body.environments.map(e => {
+            const policy = e.deployment_branch_policy ?? null;
+            const row = {
+              name: e.name,
+              // null is GitHub's "all branches"; an object carries the two flags.
+              deployment_branch_policy: policy && {
+                protected_branches: policy.protected_branches === true,
+                custom_branch_policies: policy.custom_branch_policies === true,
+              },
+            };
+            if (named.has(String(e.name).toLowerCase()) && policy) {
+              if (policy.custom_branch_policies === true) customTargets.push({ row, name: e.name });
+              if (policy.protected_branches === true) wantProtection = true;
+            }
+            return row;
+          });
+        }
+
+        const customPoliciesTask = customTargets.length
+          ? (async () => {
+            let firstErr = null;
+            const bpResults = await pMap(customTargets, async ({ name }) => {
+              try {
+                return await ask(`${base}/environments/${encodeURIComponent(name)}/deployment-branch-policies?per_page=100`);
+              } catch (e) {
+                if (!firstErr) firstErr = e;
+                throw e;
+              }
+            }, policyConcurrency);
+            if (firstErr) throw firstErr;
+            bpResults.forEach((res, idx) => {
+              if (!res.ok) throw new Error(res.error);
+              const bp = res.value;
+              customTargets[idx].row.branch_policies = {
                 status: bp.status,
                 total_count: bp.status === 200 ? (bp.body?.total_count ?? null) : null,
                 list: bp.status === 200 && Array.isArray(bp.body?.branch_policies)
                   ? bp.body.branch_policies.map(p => ({ name: p.name, type: p.type ?? null }))
                   : null,
               };
+            });
+          })()
+          : Promise.resolve();
+
+        const branch = r.defaultBranchRef?.name;
+        const protectionTask = wantProtection && branch
+          ? (async () => {
+            const b = await ask(`${base}/branches/${encodeURIComponent(branch)}`);
+            const db = { name: branch, status: b.status,
+              protected: b.status === 200 && typeof b.body?.protected === 'boolean' ? b.body.protected : null,
+              any_protected: null, ruleset_rules: null };
+            if (db.protected === false) {
+              const any = await ask(`${base}/branches?protected=true&per_page=1`);
+              db.any_protected = any.status === 200 && Array.isArray(any.body) ? any.body.length > 0 : null;
+              if (db.any_protected === true) {
+                const rs = await ask(`${base}/rules/branches/${encodeURIComponent(branch)}?per_page=100`);
+                db.ruleset_rules = rs.status === 200 && Array.isArray(rs.body) ? rs.body.length : null;
+              }
             }
-            if (policy.protected_branches === true) wantProtection = true;
-          }
-          rec.environments.list.push(row);
-        }
-      }
-      const branch = r.defaultBranchRef?.name;
-      if (wantProtection && branch) {
-        const b = await ask(`${base}/branches/${encodeURIComponent(branch)}`);
-        const db = { name: branch, status: b.status,
-          protected: b.status === 200 && typeof b.body?.protected === 'boolean' ? b.body.protected : null,
-          any_protected: null, ruleset_rules: null };
-        if (db.protected === false) {
-          const any = await ask(`${base}/branches?protected=true&per_page=1`);
-          db.any_protected = any.status === 200 && Array.isArray(any.body) ? any.body.length > 0 : null;
-          if (db.any_protected === true) {
-            const rs = await ask(`${base}/rules/branches/${encodeURIComponent(branch)}?per_page=100`);
-            db.ruleset_rules = rs.status === 200 && Array.isArray(rs.body) ? rs.body.length : null;
-          }
-        }
-        rec.default_branch = db;
-      }
-    }
+            rec.default_branch = db;
+          })()
+          : Promise.resolve();
+
+        await Promise.all([customPoliciesTask, protectionTask]);
+      })()
+      : Promise.resolve();
+
+    await Promise.all([pagesTask, envsTask]);
     return rec;
   }, concurrency);
 
@@ -655,33 +714,43 @@ export async function collectAtlasMaps(org, repos, { get = rest, fetchImpl = fet
   let fetched = 0, cached = 0, errored = 0;
   const targets = repos.filter(r => !r.isArchived && r.atlasMap?.oid);
 
-  await pMap(targets, async r => {
+  const fleetPromise = atlasFleetVersion(fetchImpl);
+  const results = await pMap(targets, async r => {
     const oid = r.atlasMap.oid;
     const size = r.atlasMap.byteSize ?? null;
     const hit = cache[oid];
     if (hit && hit.trim === ATLAS_TRIM_VERSION && hit.record) {
       cached++;
-      nextCache[oid] = hit;
-      out[r.name] = { blob: oid, size, ...hit.record };
-      return;
+      return { name: r.name, oid, cacheEntry: hit, record: { blob: oid, size, ...hit.record } };
     }
     try {
       const blob = await get(`repos/${org}/${r.name}/git/blobs/${oid}`);
       const text = Buffer.from(String(blob?.content ?? ''), blob?.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
       const record = trimAtlasMap(JSON.parse(text));
       fetched++;
-      nextCache[oid] = { trim: ATLAS_TRIM_VERSION, record };
-      out[r.name] = { blob: oid, size, ...record };
+      return {
+        name: r.name,
+        oid,
+        cacheEntry: { trim: ATLAS_TRIM_VERSION, record },
+        record: { blob: oid, size, ...record },
+      };
     } catch (e) {
       errored++;
-      out[r.name] = { blob: oid, size, error: String(e.message ?? e).slice(0, 160) };
+      return { name: r.name, oid, cacheEntry: null, record: { blob: oid, size, error: String(e.message ?? e).slice(0, 160) } };
     }
   }, 6);
+
+  for (const res of results) {
+    if (!res.ok) continue;
+    const { name, oid, cacheEntry, record } = res.value;
+    if (cacheEntry) nextCache[oid] = cacheEntry;
+    out[name] = record;
+  }
 
   if (writeCache) {
     try { writeFileSync(ATLAS_CACHE, JSON.stringify(nextCache)); } catch { /* cache is a convenience */ }
   }
-  const fleet = await atlasFleetVersion(fetchImpl);
+  const fleet = await fleetPromise;
   log(`atlas maps: ${targets.length} committed (${fetched} fetched, ${cached} from cache, ${errored} errors); ` +
       // npm's newest, not the fleet's version: the fleet carries what the repos
       // pin (analyze.mjs fleetPin), which moves by a pin-bump wave.
@@ -723,7 +792,9 @@ async function collectNpm(repos, concurrency = 12) {
  * triggers the computation and returns UNKNOWN. Re-query those PRs so conflict
  * counts are real. Skipping this undercounted conflicts sevenfold on one sweep.
  */
-async function refreshMergeable(org, repos, batchSize = 8) {
+async function refreshMergeable(org, repos, opts = {}) {
+  const { batchSize = 8, query = graphql, delayMs = 3000 } =
+    typeof opts === 'number' ? { batchSize: opts } : opts;
   const pending = [];
   for (const r of repos) {
     for (const p of r.prList?.nodes ?? []) {
@@ -732,7 +803,7 @@ async function refreshMergeable(org, repos, batchSize = 8) {
   }
   if (!pending.length) return 0;
   log(`mergeable: ${pending.length} PRs returned UNKNOWN, re-querying`);
-  await new Promise(res => setTimeout(res, 3000));   // let GitHub finish computing
+  if (delayMs > 0) await new Promise(res => setTimeout(res, delayMs));   // let GitHub finish computing
 
   const byRepo = new Map();
   for (const r of repos) {
@@ -742,12 +813,17 @@ async function refreshMergeable(org, repos, batchSize = 8) {
   let resolved = 0;
   for (let i = 0; i < pending.length; i += batchSize) {
     const batch = pending.slice(i, i + batchSize);
-    // GraphQL is whitespace-insensitive; joining with spaces keeps this readable.
-    const parts = batch.map((t, k) =>
-      `p${k}: repository(owner:$owner, name:${JSON.stringify(t.repo)}) { pullRequest(number:${t.number}) { number mergeable } }`);
+    const varDecls = ['$owner:String!'];
+    const variables = { owner: org };
+    const parts = batch.map((t, k) => {
+      varDecls.push(`$r${k}:String!`, `$n${k}:Int!`);
+      variables[`r${k}`] = t.repo;
+      variables[`n${k}`] = t.number;
+      return `p${k}: repository(owner:$owner, name:$r${k}) { pullRequest(number:$n${k}) { number mergeable } }`;
+    });
     let body;
     try {
-      body = await graphql(`query($owner:String!){ ${parts.join(' ')} }`, { owner: org });
+      body = await query(`query(${varDecls.join(', ')}){ ${parts.join(' ')} }`, variables);
     } catch (e) {
       log(`  mergeable batch failed: ${e.message?.slice(0, 120)}`);
       continue;
@@ -773,47 +849,66 @@ async function refreshMergeable(org, repos, batchSize = 8) {
 // automated-security-fixes says whether anything is coming to fix it. A repo
 // with alerts and the setting OFF will never receive a Dependabot PR, which is
 // how alerts reach seven months old unnoticed.
-async function collectSecurity(org, repos, concurrency = 10) {
-  let alerts = [];
-  let alertsOk = true;
-  try {
-    const raw = await restPaged(`/orgs/${org}/dependabot/alerts?state=open&per_page=100`);
-    alerts = raw.map(a => ({
-      repo: a.repository?.name ?? null,
-      number: a.number ?? null,
-      severity: a.security_advisory?.severity ?? null,
-      ecosystem: a.dependency?.package?.ecosystem ?? null,
-      package: a.dependency?.package?.name ?? null,
-      manifest: a.dependency?.manifest_path ?? null,
-      ghsa: a.security_advisory?.ghsa_id ?? null,
-      summary: (a.security_advisory?.summary ?? '').slice(0, 200),
-      created_at: a.created_at ?? null,
-      // Null when the advisory has no patched release: those cannot be fixed by
-      // a version bump and should not be counted as actionable.
-      fixed_version: a.security_vulnerability?.first_patched_version?.identifier ?? null,
-      url: a.html_url ?? null,
-    }));
-  } catch (e) {
-    alertsOk = false;
-    log(`security: org alert sweep failed (${String(e.message ?? e).slice(0, 80)})`);
-  }
+export async function collectSecurity(org, repos, opts = {}) {
+  const { concurrency = 10, getPaged = restPaged, getStatus = restStatus, getRest = rest } =
+    typeof opts === 'number' ? { concurrency: opts } : opts;
 
-  const fixes = {};
-  const scanned = {};
-  await pMap(repos, async r => {
+  const alertsTask = (async () => {
+    try {
+      const raw = await getPaged(`/orgs/${org}/dependabot/alerts?state=open&per_page=100`);
+      return {
+        ok: true,
+        alerts: raw.map(a => ({
+          repo: a.repository?.name ?? null,
+          number: a.number ?? null,
+          severity: a.security_advisory?.severity ?? null,
+          ecosystem: a.dependency?.package?.ecosystem ?? null,
+          package: a.dependency?.package?.name ?? null,
+          manifest: a.dependency?.manifest_path ?? null,
+          ghsa: a.security_advisory?.ghsa_id ?? null,
+          summary: (a.security_advisory?.summary ?? '').slice(0, 200),
+          created_at: a.created_at ?? null,
+          // Null when the advisory has no patched release: those cannot be fixed by
+          // a version bump and should not be counted as actionable.
+          fixed_version: a.security_vulnerability?.first_patched_version?.identifier ?? null,
+          url: a.html_url ?? null,
+        })),
+      };
+    } catch (e) {
+      log(`security: org alert sweep failed (${String(e.message ?? e).slice(0, 80)})`);
+      return { ok: false, alerts: [] };
+    }
+  })();
+
+  const repoTask = pMap(repos, async r => {
     // Whether the repo is scanned AT ALL. Without this, an unscanned repo
     // reports zero alerts and is indistinguishable from a clean one -- which
     // is how a repo sits unscanned while the sweep calls it healthy.
     // 204 = enabled, 404 = disabled; the endpoint has no body either way.
-    const st = await restStatus(`repos/${org}/${r.name}/vulnerability-alerts`);
-    scanned[r.name] = st === 204 ? 1 : st === 404 ? 0 : null;
-    try {
-      const d = await rest(`repos/${org}/${r.name}/automated-security-fixes`);
-      fixes[r.name] = d?.enabled === true ? 1 : 0;
-    } catch {
-      fixes[r.name] = null;   // no permission, or alerts are off entirely
-    }
+    const [st, fix] = await Promise.all([
+      getStatus(`repos/${org}/${r.name}/vulnerability-alerts`),
+      getRest(`repos/${org}/${r.name}/automated-security-fixes`)
+        .then(d => (d?.enabled === true ? 1 : 0))
+        .catch(e => {
+          if (e?.isRateLimit) throw e;
+          return null;   // no permission, or alerts are off entirely
+        }),
+    ]);
+    return {
+      repo: r.name,
+      scanned: st === 204 ? 1 : st === 404 ? 0 : null,
+      fix,
+    };
   }, concurrency);
+
+  const [{ ok: alertsOk, alerts }, repoResults] = await Promise.all([alertsTask, repoTask]);
+  const fixes = {};
+  const scanned = {};
+  for (const res of repoResults) {
+    if (!res.ok) continue;
+    scanned[res.value.repo] = res.value.scanned;
+    fixes[res.value.repo] = res.value.fix;
+  }
 
   log(`security: ${alerts.length} open alerts, ${Object.values(fixes).filter(v => v === 0).length} repos with auto-fixes off, ${Object.values(scanned).filter(v => v === 0).length} not scanned at all`);
   return { ok: alertsOk, alerts, auto_security_fixes: fixes, vulnerability_alerts: scanned };
@@ -852,36 +947,39 @@ export async function collectBranches(org, repos, { query = graphql, concurrency
   const out = {};
   const errors = [];
   const targets = repos.filter(r => !r.isArchived && !r.isEmpty);
-  await pMap(targets, async r => {
+  const results = await pMap(targets, async r => {
     const branches = [];
     let cursor = null, total, deleteOnMerge;
-    try {
-      for (;;) {
-        const body = await query(BRANCH_QUERY, { owner: org, name: r.name, cursor });
-        const repo = body.data?.repository;
-        if (!repo) throw new Error('repository not visible');
-        deleteOnMerge = repo.deleteBranchOnMerge ?? null;
-        total = repo.refs?.totalCount ?? 0;
-        for (const b of repo.refs?.nodes ?? []) {
-          branches.push({
-            name: b.name,
-            oid: b.target?.oid ?? null,
-            committed_at: b.target?.committedDate ?? null,
-            prs: (b.associatedPullRequests?.nodes ?? []).map(p => ({
-              number: p.number, state: p.state, head_oid: p.headRefOid ?? null,
-            })),
-          });
-        }
-        cursor = repo.refs?.pageInfo?.hasNextPage ? repo.refs.pageInfo.endCursor : null;
-        if (!cursor) break;
+    for (;;) {
+      const body = await query(BRANCH_QUERY, { owner: org, name: r.name, cursor });
+      const repo = body.data?.repository;
+      if (!repo) throw new Error('repository not visible');
+      deleteOnMerge = repo.deleteBranchOnMerge ?? null;
+      total = repo.refs?.totalCount ?? 0;
+      for (const b of repo.refs?.nodes ?? []) {
+        branches.push({
+          name: b.name,
+          oid: b.target?.oid ?? null,
+          committed_at: b.target?.committedDate ?? null,
+          prs: (b.associatedPullRequests?.nodes ?? []).map(p => ({
+            number: p.number, state: p.state, head_oid: p.headRefOid ?? null,
+          })),
+        });
       }
-      out[r.name] = { delete_branch_on_merge: deleteOnMerge, total, branches };
-    } catch (e) {
+      cursor = repo.refs?.pageInfo?.hasNextPage ? repo.refs.pageInfo.endCursor : null;
+      if (!cursor) break;
+    }
+    return { delete_branch_on_merge: deleteOnMerge, total, branches };
+  }, concurrency);
+  results.forEach((res, i) => {
+    const name = targets[i].name;
+    if (res.ok) out[name] = res.value;
+    else {
       // A repo that could not be read gets no record at all, never an empty
       // one: no branches would read as "nothing to clean up".
-      errors.push({ repo: r.name, stage: 'branches', message: String(e.message ?? e).slice(0, 200) });
+      errors.push({ repo: name, stage: 'branches', message: String(res.error ?? '').slice(0, 200) });
     }
-  }, concurrency);
+  });
   const n = Object.values(out).reduce((s, x) => s + x.branches.length, 0);
   log(`branches: ${n} in ${Object.keys(out).length} repos, ${errors.length} unreadable`);
   return { ok: errors.length === 0, repos: out, errors };
@@ -916,28 +1014,36 @@ async function auditPackageMap(map) {
   return res.json();
 }
 
-async function collectLockfiles(org, repos, concurrency = 6) {
-  const cache = readPackageMapCache();      // { blobSha: { version, packages: {name:[v]} } }
+export async function collectLockfiles(org, repos, opts = {}) {
+  const {
+    concurrency = 6,
+    fileConcurrency = 6,
+    get = rest,
+    audit = auditPackageMap,
+    cache = readPackageMapCache(),
+    writeCache = true,
+  } = typeof opts === 'number' ? { concurrency: opts } : opts;
   const nextCache = {};
   const out = {};                           // { repo: [ {path, sha, size, ...} ] }
   let fetched = 0, cached = 0, audited = 0, errored = 0;
 
-  await pMap(repos.filter(r => !r.isArchived), async r => {
+  const active = repos.filter(r => !r.isArchived);
+  const repoResults = await pMap(active, async r => {
     let tree;
     try {
-      tree = await rest(`repos/${org}/${r.name}/git/trees/${r.defaultBranch ?? 'main'}?recursive=1`);
+      tree = await get(`repos/${org}/${r.name}/git/trees/${r.defaultBranch ?? 'main'}?recursive=1`);
     } catch (e) {
-      out[r.name] = [{ path: null, error: `tree: ${String(e.message ?? e).slice(0, 120)}` }];
-      errored++; return;
+      errored++;
+      return { rows: [{ path: null, error: `tree: ${String(e.message ?? e).slice(0, 120)}` }], cacheEntries: [] };
     }
     const files = lockfilePathsFromTree(tree?.tree);
-    out[r.name] = [];
-    for (const f of files) {
+    const fileResults = await pMap(files, async f => {
       const row = { path: f.path, sha: f.sha, size: f.size, truncated_tree: tree?.truncated === true };
+      let cacheEntry = null;
       try {
         let entry = cache[f.sha];
         if (!entry) {
-          const blob = await rest(`repos/${org}/${r.name}/git/blobs/${f.sha}`);
+          const blob = await get(`repos/${org}/${r.name}/git/blobs/${f.sha}`);
           const text = Buffer.from(String(blob?.content ?? ''), blob?.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
           // npm's package-lock.json or pnpm's pnpm-lock.yaml; the cache is
           // keyed by blob SHA, so a cached entry is already the right kind's.
@@ -946,8 +1052,8 @@ async function collectLockfiles(org, repos, concurrency = 6) {
         } else {
           cached++;
         }
-        nextCache[f.sha] = entry;
-        const bulk = await auditPackageMap(entry.packages);
+        cacheEntry = [f.sha, entry];
+        const bulk = await audit(entry.packages);
         const advisories = advisoriesFromBulk(entry.packages, bulk, entry.dev ?? []);
         audited++;
         Object.assign(row, {
@@ -962,11 +1068,28 @@ async function collectLockfiles(org, repos, concurrency = 6) {
         row.error = String(e.message ?? e).slice(0, 160);
         errored++;
       }
-      out[r.name].push(row);
+      return { row, cacheEntry };
+    }, fileConcurrency);
+
+    const rows = [];
+    const cacheEntries = [];
+    for (const res of fileResults) {
+      if (!res.ok) continue;
+      rows.push(res.value.row);
+      if (res.value.cacheEntry) cacheEntries.push(res.value.cacheEntry);
     }
+    return { rows, cacheEntries };
   }, concurrency);
 
-  try { writeFileSync(CACHE_FILE, JSON.stringify(nextCache)); } catch { /* cache is a convenience */ }
+  repoResults.forEach((res, i) => {
+    if (!res.ok) return;
+    out[active[i].name] = res.value.rows;
+    for (const [sha, entry] of res.value.cacheEntries) nextCache[sha] = entry;
+  });
+
+  if (writeCache) {
+    try { writeFileSync(CACHE_FILE, JSON.stringify(nextCache)); } catch { /* cache is a convenience */ }
+  }
   const total = Object.values(out).flat().filter(x => x.path).length;
   log(`lockfiles: ${total} audited across ${Object.keys(out).length} repos (${fetched} fetched, ${cached} from cache, ${audited} registry lookups, ${errored} errors)`);
   return out;
@@ -1044,7 +1167,17 @@ function readRunCostCache() {
  * the invoice. Repos outside the drill get NO rows rather than empty ones --
  * the analyzer reads absence as "not measured", never as "costs nothing".
  */
-async function collectRunCosts(org, repos, billing, concurrency = 8) {
+export async function collectRunCosts(org, repos, billing, opts = {}) {
+  const {
+    concurrency = 8,
+    runConcurrency = 6,
+    get = rest,
+    cache = readRunCostCache(),
+    writeCache = true,
+    cacheOut = null,
+    budget = DRILL_BUDGET,
+    drillRepos = DRILL_REPOS,
+  } = typeof opts === 'number' ? { concurrency: opts } : opts;
   if (!billing.ok) { log('run costs: skipped (no billing data to rank repos by)'); return { ok: false, repos: [], runs: [] }; }
 
   const { rates, estimated, unmapped } = ratesFromUsage(billing.items);
@@ -1061,85 +1194,116 @@ async function collectRunCosts(org, repos, billing, concurrency = 8) {
   const targets = [...spend.entries()]
     .filter(([name]) => live.has(name))
     .sort((a, b) => b[1] - a[1])
-    .slice(0, DRILL_REPOS)
+    .slice(0, drillRepos)
     .map(([name, gross]) => ({ name, gross }));
 
   const since = `${billing.year}-${String(billing.month).padStart(2, '0')}-01`;
-  const cache = readRunCostCache();
   const nextCache = {};
   let fetched = 0, cachedHits = 0, skippedLive = 0, budgetHit = false;
 
   const results = await pMap(targets, async t => {
     const runs = [];
     for (let page = 1; page <= 10; page++) {
-      const data = await rest(`repos/${org}/${t.name}/actions/runs`
+      const data = await get(`repos/${org}/${t.name}/actions/runs`
         + `?per_page=100&page=${page}&created=%3E%3D${since}`);
       const batch = data.workflow_runs ?? [];
       runs.push(...batch);
       if (batch.length < 100) break;
     }
-    const out = [];
-    for (const run of runs) {
-      if (run.status !== 'completed') { skippedLive++; continue; }
+
+    let firstErr = null;
+    const runResults = await pMap(runs, async run => {
+      if (run.status !== 'completed') { skippedLive++; return null; }
       const key = String(run.id);
       let jobs = cache[key];
-      if (jobs) { cachedHits++; }
-      else {
-        if (fetched >= DRILL_BUDGET) { budgetHit = true; continue; }
+      if (jobs) {
+        cachedHits++;
+      } else {
+        // Reserve budget synchronously BEFORE any await so concurrent workers
+        // can never oversubscribe DRILL_BUDGET.
+        if (fetched >= budget) { budgetHit = true; return null; }
         fetched++;
-        const collected = [];
-        for (let page = 1; page <= 5; page++) {
-          const d = await rest(`repos/${org}/${t.name}/actions/runs/${run.id}/jobs`
-            + `?per_page=100&page=${page}&filter=all`);
-          const batch = d.jobs ?? [];
-          // Only the three fields pricing needs. Storing whole job objects would
-          // grow the cache by two orders of magnitude for no extra answer.
-          collected.push(...batch.map(j => ({
-            name: j.name, labels: j.labels ?? [],
-            started_at: j.started_at, completed_at: j.completed_at,
-            conclusion: j.conclusion,
-          })));
-          if (batch.length < 100) break;
+        try {
+          const collected = [];
+          for (let page = 1; page <= 5; page++) {
+            const d = await get(`repos/${org}/${t.name}/actions/runs/${run.id}/jobs`
+              + `?per_page=100&page=${page}&filter=all`);
+            const batch = d.jobs ?? [];
+            // Only the three fields pricing needs. Storing whole job objects would
+            // grow the cache by two orders of magnitude for no extra answer.
+            collected.push(...batch.map(j => ({
+              name: j.name, labels: j.labels ?? [],
+              started_at: j.started_at, completed_at: j.completed_at,
+              conclusion: j.conclusion,
+            })));
+            if (batch.length < 100) break;
+          }
+          jobs = collected;
+        } catch (e) {
+          if (!firstErr) firstErr = e;
+          throw e;
         }
-        jobs = collected;
       }
-      nextCache[key] = jobs;
       const p = priceRun(jobs, priced);
-      out.push({
-        repo: t.name, run_id: run.id, workflow_name: run.name,
-        path: run.path ?? null, event: run.event, conclusion: run.conclusion,
-        created_at: run.created_at,
-        ...p,
-        jobs: jobs.map(j => {
-          const one = priceRun([j], priced);
-          return {
-            name: j.name,
-            runner_labels: (j.labels ?? []).join(','),
-            // Classified once, here, so no downstream query has to guess from
-            // the label string.
-            runner_class: runnerClass(j.labels ?? []),
-            conclusion: j.conclusion,
-            minutes: one.billable_minutes + one.self_hosted_minutes + one.unpriced_minutes,
-            cost_usd: one.cost_usd,
-          };
-        }),
-      });
-    }
-    return out;
-  }, concurrency);
+      return {
+        key,
+        jobs,
+        record: {
+          repo: t.name, run_id: run.id, workflow_name: run.name,
+          path: run.path ?? null, event: run.event, conclusion: run.conclusion,
+          created_at: run.created_at,
+          ...p,
+          jobs: jobs.map(j => {
+            const one = priceRun([j], priced);
+            return {
+              name: j.name,
+              runner_labels: (j.labels ?? []).join(','),
+              // Classified once, here, so no downstream query has to guess from
+              // the label string.
+              runner_class: runnerClass(j.labels ?? []),
+              conclusion: j.conclusion,
+              minutes: one.billable_minutes + one.self_hosted_minutes + one.unpriced_minutes,
+              cost_usd: one.cost_usd,
+            };
+          }),
+        },
+      };
+    }, runConcurrency);
 
-  try { writeFileSync(RUN_COST_CACHE, JSON.stringify(nextCache)); }
-  catch { /* cache is a convenience, never a correctness requirement */ }
+    if (firstErr) throw firstErr;
+    const out = [];
+    const cacheEntries = [];
+    for (const res of runResults) {
+      if (!res.ok) throw new Error(res.error);
+      if (!res.value) continue;
+      out.push(res.value.record);
+      cacheEntries.push([res.value.key, res.value.jobs]);
+    }
+    return { out, cacheEntries };
+  }, concurrency);
 
   const runs = [], errors = [];
   results.forEach((res, i) => {
-    if (res.ok) runs.push(...res.value);
-    else errors.push({ repo: targets[i].name, stage: 'run_costs', message: res.error });
+    if (res.ok) {
+      runs.push(...res.value.out);
+      for (const [key, jobs] of res.value.cacheEntries) nextCache[key] = jobs;
+    } else {
+      errors.push({ repo: targets[i].name, stage: 'run_costs', message: res.error });
+    }
   });
+
+  if (cacheOut && typeof cacheOut === 'object') {
+    Object.assign(cacheOut, nextCache);
+  }
+  if (writeCache) {
+    try { writeFileSync(RUN_COST_CACHE, JSON.stringify(nextCache)); }
+    catch { /* cache is a convenience, never a correctness requirement */ }
+  }
+
   const total = runs.reduce((a, r) => a + r.cost_usd, 0);
   log(`run costs: ${runs.length} runs priced across ${targets.length} repos ` +
       `($${total.toFixed(2)} attributed; ${fetched} fetched, ${cachedHits} cached, ` +
-      `${skippedLive} still running)${budgetHit ? ` -- BUDGET ${DRILL_BUDGET} HIT, attribution INCOMPLETE` : ''}`);
+      `${skippedLive} still running)${budgetHit ? ` -- BUDGET ${budget} HIT, attribution INCOMPLETE` : ''}`);
 
   return {
     ok: true, since, rates: priced, rates_estimated: estimated, unmapped_skus: unmapped,
@@ -1153,25 +1317,82 @@ export async function collect(org) {
   return recordingFailure(ctx, () => sweep(org, ctx));
 }
 
-// ctx.stage names the pass in flight, so a failed line says where it died.
-async function sweep(org, ctx) {
+// ctx.stage names the pass that failed, so a failed line in sweeps.jsonl says
+// where it died even when independent passes execute concurrently in the DAG.
+export async function sweep(org, ctx, deps = {}) {
   const { started, takenAt } = ctx;
-  const login = ctx.login = whoami();
+  const d = {
+    whoami,
+    collectRepos,
+    refreshMergeable,
+    collectWorkflowFiles,
+    collectRuns,
+    collectFailedSteps,
+    collectDeploySettings,
+    collectNpm,
+    collectSecurity,
+    collectBranches,
+    collectLockfiles,
+    collectAtlasMaps,
+    collectBilling,
+    collectRunCosts,
+    writeSnapshot: true,
+    ...deps,
+  };
+  const runStage = (name, fn) => Promise.resolve().then(fn).catch(err => {
+    if (!ctx.failedStage) ctx.failedStage = name;
+    ctx.stage = ctx.failedStage;
+    throw err;
+  });
+
+  ctx.stage = 'start';
+  const login = ctx.login = await d.whoami();
   log(`org=${org} collector=${COLLECTOR_VERSION} as=${login}`);
 
-  ctx.stage = 'repos';          const { repos, total, rateLimit } = await collectRepos(org);
-  ctx.stage = 'mergeable';      const mergeableResolved = await refreshMergeable(org, repos);
-  ctx.stage = 'workflow_files'; const workflowFiles = await collectWorkflowFiles(org, repos);
-  ctx.stage = 'runs';           const { runs, errors } = await collectRuns(org, repos);
-  ctx.stage = 'failed_steps';   const failedSteps = await collectFailedSteps(org, runs, repos);
-  ctx.stage = 'deploy_settings'; const deploySettings = await collectDeploySettings(org, repos, workflowFiles);
-  ctx.stage = 'npm';            const npm = await collectNpm(repos);
-  ctx.stage = 'security';       const security = await collectSecurity(org, repos);
-  ctx.stage = 'branches';       const branches = await collectBranches(org, repos);
-  ctx.stage = 'lockfiles';      const lockfiles = await collectLockfiles(org, repos);
-  ctx.stage = 'atlas_maps';     const atlasMaps = await collectAtlasMaps(org, repos);
-  ctx.stage = 'billing';        const billing = await collectBilling(org);
-  ctx.stage = 'run_costs';      const runCosts = await collectRunCosts(org, repos, billing);
+  // Wave 1: billing (1 REST call) starts in parallel with the paginated repo pass.
+  ctx.stage = 'repos';
+  const billingPromise = runStage('billing', () => d.collectBilling(org));
+  let reposResult;
+  try {
+    reposResult = await runStage('repos', () => d.collectRepos(org));
+  } catch (err) {
+    billingPromise.catch(() => {});
+    throw err;
+  }
+  const { repos, total, rateLimit } = reposResult;
+
+  // Wave 2: independent pass chains run concurrently behind gh.mjs's shared limiter.
+  const [
+    mergeableResolved,
+    { workflowFiles, deploySettings },
+    { runs, errors, failedSteps },
+    npm,
+    security,
+    branches,
+    lockfiles,
+    atlasMaps,
+    { billing, runCosts },
+  ] = await Promise.all([
+    runStage('mergeable', () => d.refreshMergeable(org, repos)),
+    runStage('workflow_files', () => d.collectWorkflowFiles(org, repos)).then(async workflowFiles => {
+      const deploySettings = await runStage('deploy_settings', () => d.collectDeploySettings(org, repos, workflowFiles));
+      return { workflowFiles, deploySettings };
+    }),
+    runStage('runs', () => d.collectRuns(org, repos)).then(async ({ runs, errors }) => {
+      const failedSteps = await runStage('failed_steps', () => d.collectFailedSteps(org, runs, repos));
+      return { runs, errors, failedSteps };
+    }),
+    runStage('npm', () => d.collectNpm(repos)),
+    runStage('security', () => d.collectSecurity(org, repos)),
+    runStage('branches', () => d.collectBranches(org, repos)),
+    runStage('lockfiles', () => d.collectLockfiles(org, repos)),
+    runStage('atlas_maps', () => d.collectAtlasMaps(org, repos)),
+    billingPromise.then(async billing => {
+      const runCosts = await runStage('run_costs', () => d.collectRunCosts(org, repos, billing));
+      return { billing, runCosts };
+    }),
+  ]);
+
   ctx.stage = 'write';
 
   const snapshot = {
@@ -1203,9 +1424,13 @@ async function sweep(org, ctx) {
       failedSteps.runs.filter(x => x.error).map(x => ({ repo: x.repo, stage: 'failed_steps', message: x.error }))),
   };
 
+  const fingerprint = snapshotFingerprint(snapshot);
+  if (!d.writeSnapshot) {
+    return { snapshot, file: null, duplicate: false, fingerprint };
+  }
+
   const dir = join(DATA_DIR, 'snapshots');
   mkdirSync(dir, { recursive: true });
-  const fingerprint = snapshotFingerprint(snapshot);
 
   // Skip writing a snapshot that observed exactly what the previous one did.
   // Ten sweeps landed inside two hours on 2026-09-08 and two of them

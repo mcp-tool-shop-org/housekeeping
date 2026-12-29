@@ -1,5 +1,89 @@
-:root {
+:root:not([data-theme='light']),
+:root[data-theme='dark'] {
+  --sl-color-bg: #09090b;
+  --sl-color-bg-nav: #09090b;
+  --sl-color-bg-sidebar: #09090b;
+  --sl-color-black: #09090b;
+  --sl-color-gray-6: #18181b;
+  --sl-color-gray-5: #27272a;
+  --sl-color-hairline: #27272a;
+  --sl-color-hairline-light: #27272a;
+  --sl-color-white: #fafafa;
+  --sl-color-text: #e4e4e7;
   --sl-color-accent-low: #1e1b4b;
   --sl-color-accent: #3b82f6;
   --sl-color-accent-high: #93c5fd;
+  --sl-color-text-accent: #93c5fd;
+  --sc-control-border: #71717a;
+
+  --ec-codeBg: #18181b;
+  --ec-codeFg: #e4e4e7;
+  --ec-codeSelBg: #27272a;
+  --ec-frm-edBg: #18181b;
+  --ec-frm-edActTabBg: #18181b;
+  --ec-frm-edActTabFg: #fafafa;
+  --ec-frm-trmBg: #18181b;
+  --ec-frm-trmTtbBg: #27272a;
+  --ec-frm-trmTtbFg: #e4e4e7;
+  --ec-uiSelBg: #27272a;
+}
+
+:root[data-theme='light'] {
+  --sl-color-bg: #ffffff;
+  --sl-color-bg-nav: #f4f4f5;
+  --sl-color-bg-sidebar: #f4f4f5;
+  --sl-color-black: #ffffff;
+  --sl-color-gray-6: #f4f4f5;
+  --sl-color-gray-5: #e4e4e7;
+  --sl-color-hairline-light: #e4e4e7;
+  --sl-color-hairline: #d4d4d8;
+  --sl-color-white: #09090b;
+  --sl-color-text: #27272a;
+  --sl-color-accent-low: #dbeafe;
+  --sl-color-accent: #1d4ed8;
+  --sl-color-accent-high: #1e40af;
+  --sl-color-text-accent: #1d4ed8;
+  --sc-control-border: #52525b;
+
+  --ec-codeBg: #f4f4f5;
+  --ec-codeFg: #27272a;
+  --ec-codeSelBg: #e4e4e7;
+  --ec-frm-edBg: #f4f4f5;
+  --ec-frm-edActTabBg: #ffffff;
+  --ec-frm-edActTabFg: #09090b;
+  --ec-frm-trmBg: #f4f4f5;
+  --ec-frm-trmTtbBg: #e4e4e7;
+  --ec-frm-trmTtbFg: #27272a;
+  --ec-uiSelBg: #e4e4e7;
+}
+
+site-search button[data-open-modal],
+:root .expressive-code .copy button {
+  border: 1px solid var(--sc-control-border);
+}
+
+:root .expressive-code .copy button {
+  opacity: 1;
+}
+
+:root .expressive-code pre,
+.sl-markdown-content pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sl-markdown-content th {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

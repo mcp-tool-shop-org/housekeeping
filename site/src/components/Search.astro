@@ -1,0 +1,19 @@
+---
+import DefaultSearch from '@astrojs/starlight/components/Search.astro';
+---
+
+<DefaultSearch {...Astro.props} />
+
+<script>
+  function syncSearchButtonLabel() {
+    for (const button of document.querySelectorAll('site-search button[data-open-modal]')) {
+      const label = (button.textContent ?? '').replace(/\s+/g, ' ').trim();
+      if (label) {
+        button.setAttribute('aria-label', label);
+      }
+    }
+  }
+
+  syncSearchButtonLabel();
+  document.addEventListener('astro:after-swap', syncSearchButtonLabel);
+</script>
