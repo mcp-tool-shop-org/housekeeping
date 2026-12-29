@@ -3,7 +3,7 @@
 // hand-edited: regenerating it from the same snapshot yields the same bytes.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { openDb } from './load.mjs';
+import { openDb, snapshotDay } from './load.mjs';
 import { healthScores, RUN_IS_LIVE_MAINLINE_SIGNAL, HEAD_CHECKS_RED, doorFindingRows, ATLAS_DOOR_CHECKS_SINCE, fleetEngineFor } from './analyze.mjs';
 import { exitCodeFor, formatError, userError } from './errors.mjs';
 import { REPORTS_DIR } from './paths.mjs';
@@ -551,9 +551,10 @@ export function buildReport(db, sid) {
 export function writeReport(db, sid) {
   const snap = db.prepare('SELECT taken_at FROM snapshot WHERE id=?').get(sid);
   if (!snap) throw userError('NO_SNAPSHOT', `snapshot ${sid} is not loaded`, '`hk snapshots` lists the ones that are');
+  const day = snapshotDay(snap.taken_at);
   const text = buildReport(db, sid);
   mkdirSync(REPORTS_DIR, { recursive: true });
-  const file = join(REPORTS_DIR, `AUDIT-${snap.taken_at.slice(0, 10)}.md`);
+  const file = join(REPORTS_DIR, `AUDIT-${day}.md`);
   writeFileSync(file, text);
   return file;
 }

@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -188,4 +188,52 @@ test('a snapshot file that cannot be read is a user error naming the file', () =
   const r = s.hk(['load', join(s.dir, 'missing.json')]);
   assert.equal(r.code, 1);
   assert.match(r.err, /^error \[SNAPSHOT_UNREADABLE\] cannot read a snapshot from .*missing\.json/);
+});
+
+test('snapshot admission and report generation both require calendar dates', () => {
+  const s = sandbox();
+  const env = { HK_HOME: s.dir };
+  const file = tinySnapshot(s.dir);
+  const snapshot = JSON.parse(readFileSync(file, 'utf8'));
+  for (const taken_at of ['not-a-date', '2026-02-30', '2026/09/30', null]) {
+    writeFileSync(file, JSON.stringify({ ...snapshot, taken_at }));
+    const result = s.hk(['load', file], env);
+    assert.notEqual(result.code, 0);
+    assert.match(result.err, /invalid snapshot taken_at/);
+  }
+  writeFileSync(file, JSON.stringify(snapshot));
+  assert.equal(s.hk(['load', file], env).code, 0);
+  const report = s.hk(['report'], env);
+  assert.equal(report.code, 0, report.err);
+  const files = () => readdirSync(s.dir, { recursive: true }).filter(f => f.endsWith('.md'));
+  assert.deepEqual(files(), [join('reports', 'AUDIT-2026-09-30.md')]);
+  const db = new DatabaseSync(s.db);
+  db.prepare('UPDATE snapshot SET taken_at = ?').run('invalid');
+  db.close();
+  assert.match(s.hk(['report'], env).err, /invalid snapshot taken_at/);
+  assert.deepEqual(files(), [join('reports', 'AUDIT-2026-09-30.md')]);
+});
+
+test('analysis batches all findings and restores the previous set on error', async () => {
+  const { analyze } = await import('../src/analyze.mjs');
+  const s = sandbox();
+  assert.equal(s.hk(['load', tinySnapshot(s.dir)]).code, 0);
+  const db = new DatabaseSync(s.db);
+  const rows = () => db.prepare('SELECT * FROM finding ORDER BY rowid').all();
+  const initial = rows();
+  assert.ok(initial.length > 1);
+  db.exec("CREATE TRIGGER stop_refresh BEFORE INSERT ON finding BEGIN SELECT RAISE(ABORT, 'stop refresh'); END");
+  assert.throws(() => analyze(db, 1, { metaRepos: [] }), /stop refresh/);
+  assert.deepEqual(rows(), initial);
+  db.exec('DROP TRIGGER stop_refresh');
+  const statements = [];
+  const traced = new Proxy(db, { get(target, key) {
+    if (key === 'exec') return sql => { statements.push(sql); return target.exec(sql); };
+    return target[key].bind(target);
+  } });
+  analyze(traced, 1, { metaRepos: [] });
+  assert.deepEqual(statements, ['SAVEPOINT refresh_findings', 'RELEASE refresh_findings']);
+  assert.deepEqual(rows(), initial);
+  console.log('SQLite findings', initial.length, 'transaction boundaries', statements.length);
+  db.close();
 });

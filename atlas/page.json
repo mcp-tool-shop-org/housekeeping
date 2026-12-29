@@ -35,9 +35,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 4,
+      "changed": 6,
       "moved": 0,
       "parts": 2,
       "removed": 0,
@@ -45,16 +45,40 @@
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "CI now also runs test/sweep-reuse.test.mjs.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "test/sweep-reuse.test.mjs"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also runs test/sweep-reuse.test.mjs.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "test/sweep-reuse.test.mjs"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "package-lock.json is now also read by test/sweep-reuse.test.mjs.",
+        "subjects": [
+          "package-lock.json",
+          "test/sweep-reuse.test.mjs"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-29; 4 files changed content.",
+        "sentence": "1 file added and 6 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "9b6dc5c8b4c2342d25cd15bb885abd4298346f75",
-      "generatedAt": "2026-12-29T18:51:33.444Z"
+      "commit": "45ee14edbe08fe11545ce533e733bcbe43fd35a6",
+      "generatedAt": "2026-12-29T18:57:41.987Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -78,9 +102,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "45ee14edbe08fe11545ce533e733bcbe43fd35a6",
+  "commit": "c1a328443759b9cdd220cd0f21f5bc96a0d0b9cd",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly JavaScript (55 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
+  "derived": "6 parts, mostly JavaScript (56 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
     {
       "checks": [
@@ -109,7 +133,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 37
+          "files": 38
         }
       ],
       "runs": [
@@ -147,12 +171,13 @@
         "test/site-a11y.test.mjs",
         "test/snapshot-dedupe.test.mjs",
         "test/sweep-failure.test.mjs",
+        "test/sweep-reuse.test.mjs",
         "test/verify-findings.mjs",
         "test/wf-tag-only-paths-filter.test.mjs",
         "test/workspace-root.test.mjs"
       ],
-      "runsCount": 37,
-      "runsMore": 34,
+      "runsCount": 38,
+      "runsMore": 35,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -188,7 +213,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 37
+          "files": 38
         }
       ],
       "runs": [
@@ -227,12 +252,13 @@
         "test/site-a11y.test.mjs",
         "test/snapshot-dedupe.test.mjs",
         "test/sweep-failure.test.mjs",
+        "test/sweep-reuse.test.mjs",
         "test/verify-findings.mjs",
         "test/wf-tag-only-paths-filter.test.mjs",
         "test/workspace-root.test.mjs"
       ],
-      "runsCount": 38,
-      "runsMore": 35,
+      "runsCount": 39,
+      "runsMore": 36,
       "sends": [
         "publishes to npm",
         "creates a GitHub release",
@@ -363,10 +389,10 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T18:57:41.987Z",
+  "generatedAt": "2026-12-29T22:25:33.189Z",
   "limits": [
     "3 writes and 2 reads use paths built at run time and are not named here.",
-    "1 write and 42 reads go to a path their caller passes, not to this repository.",
+    "1 write and 44 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.",
     "3 commands are built at run time and not followed, 1 of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -393,9 +419,9 @@
   "startReason": "This path follows hk (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": "An operational-health warehouse for a GitHub organization: one sweep into SQLite, audited against written rules.",
   "summaryFrom": "person",
-  "testFiles": 37,
+  "testFiles": 38,
   "testedBy": {
-    "src": 34
+    "src": 35
   },
   "testedCodeParts": 1,
   "unnamedWrites": 3,

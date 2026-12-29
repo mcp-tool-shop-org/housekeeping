@@ -565,6 +565,19 @@ export function gatedPrs({ prs, live, observed }) {
  * not from this file. Tests pass it explicitly.
  */
 export function analyze(db, sid, opts = {}) {
+  // A savepoint also composes with callers already inside a transaction.
+  db.exec('SAVEPOINT refresh_findings');
+  try {
+    const count = replaceFindings(db, sid, opts);
+    db.exec('RELEASE refresh_findings');
+    return count;
+  } catch (error) {
+    db.exec('ROLLBACK TO refresh_findings; RELEASE refresh_findings');
+    throw error;
+  }
+}
+
+function replaceFindings(db, sid, opts) {
   // The config file is read only when the caller passes nothing, so a caller
   // that names its metaRepos (every test) never picks up a local config.
   const cfg = opts.metaRepos === undefined ? loadConfig() : null;
