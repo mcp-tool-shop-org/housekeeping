@@ -3,6 +3,11 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.5] - 2026-12-29
+
+### Security & Performance
+- **Strict ISO calendar date validation & collection optimizations (`#30`):** Enforced strict calendar date validation on snapshot import (`src/load.mjs`) and report output (`src/report.mjs`), plus batched GraphQL collection, bounded workflow parser caching, and transactional analysis updates (`109/109` focused tests, `98.02%` changed-line coverage).
+
 ## [1.6.4] - 2026-12-29
 
 ### Performance
