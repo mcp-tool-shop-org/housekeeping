@@ -700,8 +700,15 @@ function replaceFindings(db, sid, opts) {
   // snapshot predates that pass. A row with `error` set is UNKNOWN and is
   // skipped below -- it must never read as zero exposure.
   const lockBy = byRepo(q('SELECT * FROM lockfile WHERE snapshot_id = ?'));
-  const lockAdvBy = byRepo(q(`SELECT * FROM lockfile_advisory WHERE snapshot_id = ?
-    AND severity IN ('critical','high')`));
+  const lockAdvBy = new Map();
+  for (const a of q(`SELECT * FROM lockfile_advisory WHERE snapshot_id = ?
+    AND severity IN ('critical','high')`)) {
+    let byPath = lockAdvBy.get(a.repo);
+    if (!byPath) { byPath = new Map(); lockAdvBy.set(a.repo, byPath); }
+    let list = byPath.get(a.path);
+    if (!list) { list = []; byPath.set(a.path, list); }
+    list.push(a);
+  }
 
   // ---- Actions cost --------------------------------------------------------
   // Only the repos the invoice ranked highest get priced, so absence here means
@@ -810,7 +817,7 @@ function replaceFindings(db, sid, opts) {
       if (!sec || sec.vuln_alerts !== 1) continue;                // that repo is SECURITY_SCANNING_DISABLED's
       const total = (l.critical ?? 0) + (l.high ?? 0);
       if (total === 0) continue;
-      const advs = (lockAdvBy.get(name) ?? []).filter(a => a.path === l.path);
+      const advs = lockAdvBy.get(name)?.get(l.path) ?? [];
       const bySev = (list) => list.sort((a, b) => (a.severity === 'critical' ? -1 : 1) - (b.severity === 'critical' ? -1 : 1))[0];
       const ev = (w) => w ? `${w.package}@${w.version} ${w.ghsa} (${w.severity}); npm bulk advisory API vs manifest_path` : l.path;
       // A snapshot taken before dev/prod attribution has NULL here. Report the
