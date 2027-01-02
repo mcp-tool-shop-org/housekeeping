@@ -3,6 +3,12 @@
 All notable changes to this project are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.6] - 2027-01-02
+
+### Security, Performance & Accessibility
+- **Workflow template ReDoS fix & `defaultBranch` path validation (`#34`):** Eliminated catastrophic backtracking in workflow template matching and validated `defaultBranch` path inputs.
+- **Indexed lockfile advisories & parallelized collection (`#33`, `#35`):** Indexed lockfile advisories by `(repo, path)` for linear-time analysis, indexed findings by repository, parallelized collection sweeps, and improved handbook accessibility.
+
 ## [1.6.5] - 2026-12-29
 
 ### Security & Performance
