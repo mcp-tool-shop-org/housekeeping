@@ -1,6 +1,6 @@
 # housekeeping: how it works
 
-Mapped at 2026-12-29 from commit c1a3284 by Atlas 1.28.0.
+Mapped at 2027-01-02 from commit cf3f8fa by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,12 +8,10 @@ An operational-health warehouse for a GitHub organization: one sweep into SQLite
 
 6 parts, mostly JavaScript (56 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.
 
-## What changed since 2026-12-29 (45ee14e)
+## What changed since 2026-12-29 (c1a3284)
 
-- CI now also runs test/sweep-reuse.test.mjs.
-- Release now also runs test/sweep-reuse.test.mjs.
-- package-lock.json is now also read by test/sweep-reuse.test.mjs.
-- 1 file added and 6 changed content, across 2 parts.
+- .github/workflows/pages.yml is now also read by test/lockfile-audit.test.mjs.
+- 17 files changed content, across 4 parts.
 
 ## What comes in
 
@@ -52,9 +50,7 @@ CI writes nothing this map can see.
 
 ## What tends to change together
 
-- **src/load.mjs** and **src/workflow-risks.mjs** changed together in 4 of 8 commits, inside the src part.
-
-Confidence is low: fewer than 25 source files reach 10 revisions in the window.
+No two source files changed together often enough to name.
 
 Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do.
 
@@ -86,8 +82,8 @@ Read those in order to follow one run of hk end to end. This path follows hk (a 
 
 ## What this map cannot see
 
-- 3 writes and 2 reads use paths built at run time and are not named here.
-- 1 write and 44 reads go to a path their caller passes, not to this repository.
+- 3 writes and 3 reads use paths built at run time and are not named here.
+- 2 writes and 48 reads go to a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.
 - 3 commands are built at run time and not followed, 1 of them in tests.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

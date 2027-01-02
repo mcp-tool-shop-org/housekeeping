@@ -52,7 +52,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "167916a2476851b32a7a08a697167937a6da11d2b35dc052eb2526f8b1f9c452",
+          "hash": "dc9ff3a7696fb5193e05b134359368767b059c7389237b665b36e21f831ffe4c",
           "path": "CHANGELOG.md"
         },
         {
@@ -156,11 +156,11 @@
           "path": "logo.png"
         },
         {
-          "hash": "f014161c7394930367d1980fed5604adf225218c91fabb2938feb4851529e3e8",
+          "hash": "5730ad7f1c6f2b9641f3d44651eeea9b2dc10771500e890354dd75b05525d71c",
           "path": "package-lock.json"
         },
         {
-          "hash": "fca88fc6fd010a117b379931daf765a3421bca4c1eff2cb2c74765a6953c7ec1",
+          "hash": "478712cd863739213490a56cf69666f05634e9e6e6505de04cfdaa2f95fc2efc",
           "path": "package.json"
         }
       ],
@@ -219,11 +219,11 @@
       "externals": 0,
       "files": [
         {
-          "hash": "d0e058b5f8cf09dc12b25367aa5a8e652713fca5eddb3827855909ffae5dd5c9",
+          "hash": "2c5d30155876f5b63dc61816b917ed456099be00ba420ae96ff7b9d6fa393ad6",
           "importNames": [
             {
               "form": "import",
-              "line": 2,
+              "line": 5,
               "names": [
                 {
                   "name": "defineConfig"
@@ -235,7 +235,7 @@
             },
             {
               "form": "import",
-              "line": 3,
+              "line": 6,
               "names": [
                 {
                   "name": "default"
@@ -247,7 +247,7 @@
             },
             {
               "form": "import",
-              "line": 4,
+              "line": 7,
               "names": [
                 {
                   "name": "default"
@@ -275,11 +275,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "cb17b03ac04be57de93433eb478d7caf4f2332b0ba6e4c77d2567af0ac10764d",
+          "hash": "3fb3a28eee9778ba561fc9d6abd1904cdd3fd891dbcbeb65c4a84371014fd3b7",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "a759a57f027651edec7292d66116f809fe5ce82d3bcb8ab7c20864d8f3f23813",
+          "hash": "0399070e9c392d58d82e9d6955be9c8bd21504b34f796631843025fb99bef28d",
           "path": "site/package.json"
         },
         {
@@ -291,7 +291,7 @@
           "path": "site/src/assets/logo.png"
         },
         {
-          "hash": "b01cd7c1846b56e5c68ebc77b548225f05a8781e2a27f9946f4d11a269275b62",
+          "hash": "49dd570a513136299165241d2a4f7048da2c62e8d929a784f110dabe55a02ff6",
           "importNames": [
             {
               "form": "import",
@@ -517,7 +517,7 @@
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "83eae15253569a2b2fcc214da95d31da8934b23bd6ab6121a044d564e33d83cf",
+          "hash": "517422362e1cc61b9ec219b98a1f4351f3459c168ffc062872143f80ad7819fa",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -531,12 +531,23 @@
       "importConfidence": "full",
       "name": "site",
       "origin": "authored",
+      "outsidePlaces": [
+        {
+          "reads": 2,
+          "where": [
+            "caller"
+          ],
+          "writes": 1
+        }
+      ],
+      "outsideReads": 2,
+      "outsideWrites": 1,
       "role": "site",
       "testedBy": 0,
       "unresolvedSites": 0
     },
     {
-      "dynamicReads": 2,
+      "dynamicReads": 3,
       "dynamicSpawns": 2,
       "dynamicSpawnsInTests": 0,
       "dynamicWrites": 3,
@@ -1880,6 +1891,7 @@
           "entry": "collect",
           "entryRule": 1,
           "exports": [
+            "backfillDefaultBranchRuns",
             "canonicalJson",
             "collect",
             "collectAtlasMaps",
@@ -1888,13 +1900,18 @@
             "collectFailedSteps",
             "collectLockfiles",
             "collectRunCosts",
+            "collectRuns",
             "collectSecurity",
             "collectWorkflowFiles",
             "deployNeeds",
+            "encodeSafeBranchPath",
             "failedJobs",
             "failedStepTargets",
             "failureReason",
+            "isSafeBranchRef",
+            "lastWrittenSweepHash",
             "recordingFailure",
+            "refreshMergeable",
             "safeJson",
             "snapshotFingerprint",
             "sweep",
@@ -1903,222 +1920,252 @@
           ],
           "failurePaths": [
             {
+              "in": "encodeSafeBranchPath",
+              "kind": "throw",
+              "line": 44
+            },
+            {
               "in": "safeJson",
               "kind": "catch",
-              "line": 123
+              "line": 153
             },
             {
               "in": "latestSnapshotOnDisk",
               "kind": "catch",
-              "line": 176
+              "line": 206
+            },
+            {
+              "in": "lastWrittenSweepHash",
+              "kind": "catch",
+              "line": 218
+            },
+            {
+              "in": "lastWrittenSweepHash",
+              "kind": "catch",
+              "line": 227
             },
             {
               "in": "recordSweep",
               "kind": "catch",
-              "line": 186
-            },
-            {
-              "in": "recordingFailure",
-              "kind": "catch",
-              "line": 208
-            },
-            {
-              "in": "recordingFailure",
-              "kind": "throw",
-              "line": 214
-            },
-            {
-              "in": "collectRepos",
-              "kind": "catch",
-              "line": 231
-            },
-            {
-              "in": "collectRepos",
-              "kind": "throw",
-              "line": 232
-            },
-            {
-              "in": "collectRepos",
-              "kind": "throw",
               "line": 238
             },
             {
+              "in": "recordingFailure",
+              "kind": "catch",
+              "line": 260
+            },
+            {
+              "in": "recordingFailure",
+              "kind": "throw",
+              "line": 266
+            },
+            {
+              "in": "collectRepos",
+              "kind": "catch",
+              "line": 283
+            },
+            {
+              "in": "collectRepos",
+              "kind": "throw",
+              "line": 284
+            },
+            {
+              "in": "collectRepos",
+              "kind": "throw",
+              "line": 290
+            },
+            {
               "in": "collectWorkflowFiles",
               "kind": "catch",
-              "line": 300
+              "line": 352
             },
             {
               "in": "collectWorkflowFiles",
               "kind": "throw",
-              "line": 302
+              "line": 354
             },
             {
               "in": "collectWorkflowFiles",
               "kind": "throw",
-              "line": 306
+              "line": 358
             },
             {
               "in": "collectWorkflowFiles",
               "kind": "throw",
-              "line": 309
+              "line": 361
             },
             {
               "in": "backfillDefaultBranchRuns",
               "kind": "catch",
-              "line": 353
+              "line": 407
             },
             {
               "in": "deployNeeds",
               "kind": "catch",
-              "line": 455
+              "line": 523
             },
             {
               "in": "collectDeploySettings",
               "kind": "catch",
-              "line": 553
+              "line": 621
             },
             {
               "in": "collectDeploySettings",
               "kind": "throw",
-              "line": 555
+              "line": 623
             },
             {
               "in": "collectDeploySettings",
               "kind": "throw",
-              "line": 558
+              "line": 626
             },
             {
               "in": "collectDeploySettings",
               "kind": "throw",
-              "line": 560
+              "line": 628
+            },
+            {
+              "in": "collectDeploySettings",
+              "kind": "throw",
+              "line": 645
             },
             {
               "in": "readAtlasCache",
               "kind": "catch",
-              "line": 675
+              "line": 746
             },
             {
               "in": "atlasFleetVersion",
               "kind": "catch",
-              "line": 692
+              "line": 763
             },
             {
               "in": "collectAtlasMaps",
               "kind": "catch",
-              "line": 737
+              "line": 808
             },
             {
               "in": "collectAtlasMaps",
               "kind": "catch",
-              "line": 751
+              "line": 822
             },
             {
               "in": "refreshMergeable",
               "kind": "catch",
-              "line": 827
+              "line": 901
             },
             {
               "in": "collectSecurity",
               "kind": "catch",
-              "line": 877
+              "line": 958
             },
             {
               "in": "collectSecurity",
               "kind": "throw",
-              "line": 893
+              "line": 993
             },
             {
               "in": "collectBranches",
               "kind": "throw",
-              "line": 968
+              "line": 1060
             },
             {
               "in": "collectBranches",
               "kind": "throw",
-              "line": 973
+              "line": 1065
             },
             {
               "in": "readPackageMapCache",
               "kind": "catch",
-              "line": 1021
+              "line": 1113
             },
             {
               "in": "auditPackageMap",
               "kind": "throw",
-              "line": 1030
+              "line": 1122
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 1078
+              "line": 1171
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 1092
+              "line": 1185
             },
             {
               "in": "collectLockfiles",
               "kind": "catch",
-              "line": 1118
+              "line": 1211
             },
             {
               "in": "collectBilling",
               "kind": "catch",
-              "line": 1153
+              "line": 1246
             },
             {
               "in": "readRunCostCache",
               "kind": "catch",
-              "line": 1173
+              "line": 1266
             },
             {
               "in": "collectRunCosts",
               "kind": "catch",
-              "line": 1269
+              "line": 1362
             },
             {
               "in": "collectRunCosts",
               "kind": "throw",
-              "line": 1271
+              "line": 1364
             },
             {
               "in": "collectRunCosts",
               "kind": "throw",
-              "line": 1300
+              "line": 1393
             },
             {
               "in": "collectRunCosts",
               "kind": "throw",
-              "line": 1304
+              "line": 1397
             },
             {
               "in": "collectRunCosts",
               "kind": "catch",
-              "line": 1327
+              "line": 1420
             },
             {
               "in": "runStage",
               "kind": "throw",
-              "line": 1372
+              "line": 1465
             },
             {
               "in": "sweep",
               "kind": "catch",
-              "line": 1385
+              "line": 1478
             },
             {
               "in": "sweep",
               "kind": "throw",
-              "line": 1387
+              "line": 1480
             },
             {
               "in": "sweep",
               "kind": "catch",
-              "line": 1480
+              "line": 1556
+            },
+            {
+              "in": "sweep",
+              "kind": "catch",
+              "line": 1570
+            },
+            {
+              "in": "sweep",
+              "kind": "catch",
+              "line": 1577
             }
           ],
-          "hash": "c51a8383fe901711c50705673ab7db3e3b9070047f1dea168560625b3b3a545c",
+          "hash": "3dff69936e8be93848413df7829bcf1f0a9613903b1e3e974b23282f4f20993a",
           "importNames": [
             {
               "form": "import",
@@ -2154,7 +2201,34 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 28,
+                  "name": "charCodeAt",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "isSafeBranchRef"
+            },
+            {
+              "calls": [
+                {
+                  "line": 28,
+                  "name": "charCodeAt",
+                  "target": null,
+                  "via": "isSafeBranchRef"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "encodeSafeBranchPath"
+            },
+            {
+              "calls": [
+                {
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2169,7 +2243,7 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2185,21 +2259,21 @@
             {
               "calls": [
                 {
-                  "line": 230,
+                  "line": 282,
                   "name": "graphql",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 232,
+                  "line": 284,
                   "name": "looksTransient",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2215,14 +2289,14 @@
             {
               "calls": [
                 {
-                  "line": 270,
+                  "line": 322,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2238,14 +2312,14 @@
             {
               "calls": [
                 {
-                  "line": 348,
-                  "name": "rest",
+                  "line": 400,
+                  "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 }
               ],
-              "exported": false,
+              "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "backfillDefaultBranchRuns"
@@ -2253,21 +2327,14 @@
             {
               "calls": [
                 {
-                  "line": 361,
+                  "line": 424,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 362,
-                  "name": "rest",
-                  "target": {
-                    "file": "src/gh.mjs"
-                  }
-                },
-                {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2275,7 +2342,7 @@
                   "via": "log"
                 }
               ],
-              "exported": false,
+              "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "collectRuns"
@@ -2283,14 +2350,14 @@
             {
               "calls": [
                 {
-                  "line": 430,
+                  "line": 498,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2306,14 +2373,14 @@
             {
               "calls": [
                 {
-                  "line": 459,
+                  "line": 527,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
                   }
                 },
                 {
-                  "line": 461,
+                  "line": 529,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2328,7 +2395,7 @@
             {
               "calls": [
                 {
-                  "line": 459,
+                  "line": 527,
                   "name": "pagesDeployJobs",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2336,7 +2403,7 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 461,
+                  "line": 529,
                   "name": "jobEnvironment",
                   "target": {
                     "file": "src/workflow-risks.mjs"
@@ -2344,14 +2411,14 @@
                   "via": "deployNeeds"
                 },
                 {
-                  "line": 506,
+                  "line": 574,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2367,14 +2434,14 @@
             {
               "calls": [
                 {
-                  "line": 718,
+                  "line": 789,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2390,14 +2457,14 @@
             {
               "calls": [
                 {
-                  "line": 767,
+                  "line": 838,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2413,15 +2480,22 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
                   },
                   "via": "log"
+                },
+                {
+                  "line": 889,
+                  "name": "pMap",
+                  "target": {
+                    "file": "src/gh.mjs"
+                  }
                 }
               ],
-              "exported": false,
+              "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "refreshMergeable"
@@ -2429,14 +2503,14 @@
             {
               "calls": [
                 {
-                  "line": 883,
+                  "line": 966,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2452,14 +2526,14 @@
             {
               "calls": [
                 {
-                  "line": 965,
+                  "line": 1057,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2475,28 +2549,34 @@
             {
               "calls": [
                 {
-                  "line": 1074,
+                  "line": 1166,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 1082,
+                  "line": 28,
+                  "name": "charCodeAt",
+                  "target": null,
+                  "via": "isSafeBranchRef"
+                },
+                {
+                  "line": 1175,
                   "name": "lockfilePathsFromTree",
                   "target": {
                     "file": "src/lockfile.mjs"
                   }
                 },
                 {
-                  "line": 1083,
+                  "line": 1176,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 1056,
+                  "line": 1148,
                   "name": "readLockfile",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2504,7 +2584,7 @@
                   "via": "inspect"
                 },
                 {
-                  "line": 1063,
+                  "line": 1155,
                   "name": "advisoriesFromBulk",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2512,7 +2592,7 @@
                   "via": "inspect"
                 },
                 {
-                  "line": 1068,
+                  "line": 1160,
                   "name": "countBySeverity",
                   "target": {
                     "file": "src/lockfile.mjs"
@@ -2520,7 +2600,7 @@
                   "via": "inspect"
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2536,24 +2616,24 @@
             {
               "calls": [
                 {
-                  "line": 1138,
+                  "line": 1231,
                   "name": "getUTCFullYear",
                   "target": null
                 },
                 {
-                  "line": 1138,
+                  "line": 1231,
                   "name": "getUTCMonth",
                   "target": null
                 },
                 {
-                  "line": 1140,
+                  "line": 1233,
                   "name": "rest",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2570,7 +2650,7 @@
               "calls": [
                 {
                   "branch": "!billing.ok",
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2578,35 +2658,35 @@
                   "via": "log"
                 },
                 {
-                  "line": 1210,
+                  "line": 1303,
                   "name": "ratesFromUsage",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1211,
+                  "line": 1304,
                   "name": "withFallback",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1231,
+                  "line": 1324,
                   "name": "pMap",
                   "target": {
                     "file": "src/gh.mjs"
                   }
                 },
                 {
-                  "line": 1274,
+                  "line": 1367,
                   "name": "priceRun",
                   "target": {
                     "file": "src/cost.mjs"
                   }
                 },
                 {
-                  "line": 1290,
+                  "line": 1383,
                   "name": "runnerClass",
                   "target": {
                     "file": "src/cost.mjs"
@@ -2621,7 +2701,7 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2629,7 +2709,7 @@
                   "via": "log"
                 },
                 {
-                  "line": 1459,
+                  "line": 1552,
                   "name": "DATA_DIR",
                   "passed": true,
                   "target": {
@@ -2646,7 +2726,7 @@
             {
               "calls": [
                 {
-                  "line": 120,
+                  "line": 150,
                   "name": "info",
                   "target": {
                     "file": "src/log.mjs"
@@ -2654,7 +2734,7 @@
                   "via": "log"
                 },
                 {
-                  "line": 1459,
+                  "line": 1552,
                   "name": "DATA_DIR",
                   "passed": true,
                   "target": {
@@ -4226,7 +4306,7 @@
           ]
         },
         {
-          "hash": "6673c80e8026bad10fe549580246cfb7c7dedb5c4ec7a5a7b439cfb6e337a562",
+          "hash": "15b4d1ba40d86f5c9a1281fd61caf212b59b7cf2cd86e4cebf20924fcb0f8c8b",
           "path": "src/schema.sql"
         },
         {
@@ -4248,7 +4328,7 @@
             "skipsWhenPrivate",
             "stepDisplayName"
           ],
-          "hash": "fa48c66148c37cf7f23f0992679bb9bbbc7d4b90836759905d9640e983717a52",
+          "hash": "6b73aaa6b8c9670645119d7f8b27f07e71eb66909130dfd52ea6100f0d1f41a1",
           "path": "src/workflow-risks.mjs"
         }
       ],
@@ -4263,7 +4343,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 44,
+          "reads": 46,
           "where": [
             "caller"
           ],
@@ -4284,7 +4364,7 @@
           "writes": 0
         }
       ],
-      "outsideReads": 46,
+      "outsideReads": 48,
       "outsideWrites": 1,
       "role": "code",
       "testRunners": [
@@ -4419,7 +4499,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "6df1de24df7cf4d10651a8c186de79092d520f3b1bb0f077a0f14f376dd9bfb3",
+          "hash": "d8acb9255842958bd484dce4270daab6df957072a096c66bb58e35d216b31b43",
           "importsFiles": [
             "src/collect.mjs"
           ],
@@ -4541,7 +4621,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "8f20c4f0a5cb6cd60ab3493a9669fca2c1341f1900b1878c739adc4555e8fe31",
+          "hash": "93f3576c8e6e1ac3d914cad95dd733270d7abb7ba44469cc94774f440d632620",
           "importNames": [
             {
               "form": "import",
@@ -4670,8 +4750,13 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "7e30cf829945ff1866e9c4f3beba9d4eda93dc23b157f9ca53cf0ec608fd583d",
+          "hash": "0656c2ea295664782fe0bea507ddace6142c472b3eabd783b365e4796e44a34b",
+          "importOrder": [
+            "src/lockfile.mjs",
+            "src/collect.mjs"
+          ],
           "importsFiles": [
+            "src/collect.mjs",
             "src/lockfile.mjs"
           ],
           "path": "test/lockfile-audit.test.mjs",
@@ -4762,12 +4847,12 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "3c3765f9a7e258292c5f531e0f585492295f3cb998b1601928010fed75f21c91",
+          "hash": "ece04da52f78b28cc8ee3bda9f992e0fec3a3f40dab6d15956615ef31c1b8c96",
           "path": "test/schema-indexes.test.mjs",
           "testFramework": "node --test"
         },
         {
-          "hash": "a3fe7a881b544d76f5a901e0f214fb721befd335bfbec4227f0323ededa33afc",
+          "hash": "e19707ae0f314f49361032a627b08462c6ddc669566ece21f9af222e3ac0d389",
           "names": [
             "site/astro.config.mjs"
           ],
@@ -4775,7 +4860,7 @@
           "testFramework": "node --test"
         },
         {
-          "hash": "657470c1f250d53c1adec2392f6f0b29dfdfcea4d0e5f8cf7b72ae1912c2d1c5",
+          "hash": "50f02369fdfa287f6023ad58ca183c018a5c97e6a2206cacd18c7f704eb26925",
           "importsFiles": [
             "src/collect.mjs"
           ],
@@ -6188,7 +6273,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "c1a328443759b9cdd220cd0f21f5bc96a0d0b9cd",
+    "commit": "cf3f8facbe2f6981021b2d980721b62702623ede",
     "tracked": 104
   },
   "landings": [
@@ -6256,6 +6341,12 @@
         },
         {
           "by": "test/inspect-workflow.test.mjs",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        },
+        {
+          "by": "test/lockfile-audit.test.mjs",
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
@@ -6624,7 +6715,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "1.6.4"
+      "version": "1.6.5"
     },
     {
       "name": "site",
@@ -6759,7 +6850,7 @@
       "name": "@mcptoolshop/housekeeping",
       "purl": "pkg:npm/%40mcptoolshop/housekeeping",
       "repository": "https://github.com/mcp-tool-shop-org/housekeeping",
-      "version": "1.6.4"
+      "version": "1.6.5"
     }
   ],
   "submodules": [],

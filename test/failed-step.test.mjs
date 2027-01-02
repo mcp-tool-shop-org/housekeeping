@@ -276,3 +276,57 @@ test('end to end: a red run that broke elsewhere names the step and cites nothin
 test('end to end: a snapshot from before the pass keeps the old message exactly', () => {
   assert.equal(sweep({ failedSteps: null, doors: [DOOR] }), 'Latest main run of "Pages" concluded failure (push).');
 });
+
+test('template matching is linear-time on adversarial expression templates (ReDoS guard)', () => {
+  const holes = Array.from({ length: 30 }, () => 'a${{ matrix.x }}').join('') + 'z';
+  const wf = doc(lines(
+    'on: push',
+    'jobs:',
+    '  build:',
+    `    name: "${holes}"`,
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    `      - name: "${holes}"`,
+    '        run: echo ok',
+  ));
+  const payload = 'a'.repeat(500) + '!';
+  const start = performance.now();
+  const res = resolveFailedStep(wf, payload, payload, 2);
+  const elapsedMs = performance.now() - start;
+  assert.ok(res.unresolved, 'non-matching payload must stay unresolved');
+  assert.ok(elapsedMs < 250, `template matching took ${elapsedMs.toFixed(1)}ms`);
+});
+
+test('template matching handles matrix suffix, multiline names, and unclosed expressions safely', () => {
+  const wf = doc(lines(
+    'on: push',
+    'jobs:',
+    '  build:',
+    '    name: "Build ${{ matrix.os }} done"',
+    '    runs-on: ubuntu-latest',
+    '    steps:',
+    '      - name: "Step ${{ matrix.os }} end"',
+    '        run: echo ok',
+    '      - name: "Literal ${{ unclosed"',
+    '        run: echo two',
+    '  caller:',
+    '    name: "Deploy ${{ matrix.env }}"',
+    '    uses: ./.github/workflows/deploy.yml',
+  ));
+  assert.deepEqual(
+    resolveFailedStep(wf, 'Build linux done (node-22)', 'Step linux end', 2),
+    { job: 'build', step: 'Step ${{ matrix.os }} end', index: 0, phase: 'main' },
+  );
+  // Matrix suffix must not span across a newline inside `(...)`.
+  assert.ok(resolveFailedStep(wf, 'Build linux done (a\nb)', 'Step linux end', 2).unresolved);
+  // Unclosed expression is treated literally.
+  assert.deepEqual(
+    resolveFailedStep(wf, 'Build linux done', 'Literal ${{ unclosed', 3),
+    { job: 'build', step: 'Literal ${{ unclosed', index: 1, phase: 'main' },
+  );
+  // Reusable workflow caller with expression template.
+  assert.match(
+    resolveFailedStep(wf, 'Deploy prod / publish', 'Publish', 2).unresolved,
+    /reusable workflow/,
+  );
+});

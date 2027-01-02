@@ -8,6 +8,9 @@ import {
   packageMapFromLockfile, advisoriesFromBulk, countBySeverity,
   lockfilePathsFromTree, normaliseSeverity, devOnlyPackages,
 } from '../src/lockfile.mjs';
+import {
+  isSafeBranchRef, encodeSafeBranchPath, collectLockfiles, collectDeploySettings,
+} from '../src/collect.mjs';
 
 const v3 = {
   lockfileVersion: 3,
@@ -143,4 +146,47 @@ test('lockfile paths: root and nested, never inside a vendored node_modules', ()
     { path: 'package.json', type: 'blob', sha: 'f' },
   ]).map(p => p.path);
   assert.deepEqual(paths, ['package-lock.json', 'site/package-lock.json', 'packages/kernel/site/package-lock.json']);
+});
+
+test('branch ref validation rejects traversal segments and special URL characters', () => {
+  for (const good of ['main', 'master', 'release/v1.2', 'feat/foo-bar_1']) {
+    assert.equal(isSafeBranchRef(good), true, good);
+    assert.equal(encodeSafeBranchPath(good), good.split('/').map(encodeURIComponent).join('/'));
+  }
+  for (const bad of ['', '.', '..', 'main/../other', '../issues', 'main/.', '/main', 'main/', 'a//b', 'main?foo=1', 'main#frag', 'main\\x', '%2e%2e', 'main\nnext', null, undefined]) {
+    assert.equal(isSafeBranchRef(bad), false, String(bad));
+    assert.throws(() => encodeSafeBranchPath(bad), /unsafe defaultBranch ref/);
+  }
+});
+
+test('collectLockfiles and collectDeploySettings block crafted defaultBranch traversal before calling GitHub API', async () => {
+  const lockCalls = [];
+  const lockOut = await collectLockfiles('org', [{ name: 'demo', isArchived: false, defaultBranch: '..' }], {
+    get: async (url) => { lockCalls.push(url); return { tree: [] }; },
+    audit: async () => ({}),
+    cache: {},
+    writeCache: false,
+    log: () => {},
+  });
+  assert.deepEqual(lockCalls, []);
+  assert.match(lockOut.demo[0].error, /unsafe defaultBranch ref/);
+
+  const deployCalls = [];
+  const deployOut = await collectDeploySettings(
+    'org',
+    [{ name: 'demo', isArchived: false, isEmpty: false, defaultBranchRef: { name: 'main/../../issues' } }],
+    new Map([['demo', [{ path: '.github/workflows/pages.yml', text: 'on: push\njobs:\n  d:\n    environment: github-pages\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/deploy-pages@v4\n' }]]]),
+    {
+      get: async (url) => {
+        deployCalls.push(url);
+        if (url.includes('/environments')) {
+          return { status: 200, body: { environments: [{ name: 'github-pages', deployment_branch_policy: { protected_branches: true } }] } };
+        }
+        return { status: 404, body: {} };
+      },
+    },
+  );
+  assert.ok(deployCalls.every(u => !u.includes('/branches/') && !u.includes('/rules/branches/')));
+  assert.equal(deployOut.errors.length, 1);
+  assert.match(deployOut.errors[0].message, /unsafe defaultBranch ref/);
 });

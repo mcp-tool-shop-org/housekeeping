@@ -16,6 +16,36 @@ import { DATA_DIR } from './paths.mjs';
 
 export const COLLECTOR_VERSION = '1.6.0';
 
+/**
+ * Validate a git branch name before interpolating it into a GitHub REST API
+ * path. Rejects dot segments (`.` / `..`), backslashes, query/fragment
+ * delimiters, percent signs, ASCII control characters, and empty/leading/
+ * trailing slashes so URL normalization cannot escape the repository path.
+ */
+export function isSafeBranchRef(branch) {
+  if (typeof branch !== 'string' || !branch) return false;
+  for (let i = 0; i < branch.length; i++) {
+    const code = branch.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return false;
+  }
+  if (/[\\?#%]/.test(branch)) return false;
+  const segments = branch.split('/');
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..') return false;
+  }
+  return true;
+}
+
+/**
+ * Validate and segment-encode a branch ref for GitHub REST API path segments.
+ */
+export function encodeSafeBranchPath(branch) {
+  if (!isSafeBranchRef(branch)) {
+    throw new Error(`unsafe defaultBranch ref: ${String(branch).slice(0, 80)}`);
+  }
+  return branch.split('/').map(encodeURIComponent).join('/');
+}
+
 const REPO_FIELDS = `
   id name description url homepageUrl
   isPrivate isArchived isFork isTemplate isEmpty
@@ -611,6 +641,9 @@ export async function collectDeploySettings(org, repos, workflowFiles, {
         const branch = r.defaultBranchRef?.name;
         const protectionTask = wantProtection && branch
           ? (async () => {
+            if (!isSafeBranchRef(branch)) {
+              throw new Error(`unsafe defaultBranch ref: ${String(branch).slice(0, 80)}`);
+            }
             const b = await ask(`${base}/branches/${encodeURIComponent(branch)}`);
             const db = { name: branch, status: b.status,
               protected: b.status === 200 && typeof b.body?.protected === 'boolean' ? b.body.protected : null,
@@ -1133,7 +1166,8 @@ export async function collectLockfiles(org, repos, opts = {}) {
   const repoResults = await pMap(active, async r => {
     let tree;
     try {
-      tree = await get(`repos/${org}/${r.name}/git/trees/${r.defaultBranch ?? 'main'}?recursive=1`);
+      const branchPath = encodeSafeBranchPath(r.defaultBranch ?? 'main');
+      tree = await get(`repos/${org}/${r.name}/git/trees/${branchPath}?recursive=1`);
     } catch (e) {
       errored++;
       return { rows: [{ path: null, error: `tree: ${String(e.message ?? e).slice(0, 120)}` }], cacheEntries: [] };
