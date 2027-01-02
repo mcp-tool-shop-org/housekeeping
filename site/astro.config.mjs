@@ -6,6 +6,26 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 
+function stripHtmlTags(input) {
+  let out = '';
+  let inTag = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '<') { inTag = true; continue; }
+    if (ch === '>') { inTag = false; continue; }
+    if (!inTag) out += ch;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+function escapeAttr(input) {
+  return input
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 /** Wrap Starlight markdown tables in a keyboard-focusable horizontal scroll region (WCAG 2.2 SC 2.1.1). */
 function accessibleTablesIntegration() {
   return {
@@ -31,10 +51,8 @@ function accessibleTablesIntegration() {
                 if (existingWrap) return match;
                 idx += 1;
                 const thMatch = match.match(/<th\b[^>]*>([\s\S]*?)<\/th>/i);
-                const thText = thMatch
-                  ? thMatch[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-                  : '';
-                const label = (thText ? `${thText} table` : `Data table ${idx}`).replace(/"/g, '&quot;');
+                const thText = thMatch ? stripHtmlTags(thMatch[1]) : '';
+                const label = escapeAttr(thText ? `${thText} table` : `Data table ${idx}`);
                 return `<div class="sl-table-scroll" tabindex="0" role="region" aria-label="${label}">${match}</div>`;
               },
             );
