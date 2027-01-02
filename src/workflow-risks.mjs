@@ -465,12 +465,84 @@ export function atlasCheckPins(doc, jobs) {
 //   post / pre -> "Post <that display name>", "Pre <that display name>"
 //   the runner's own steps -> "Set up job", "Complete job", container steps
 
-const reEscape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * Split a GitHub Actions display template on `${{ ... }}` holes without regex
+ * backtracking, returning the literal segments between expression holes.
+ */
+function splitTemplateParts(template) {
+  const parts = [];
+  let i = 0;
+  while (i <= template.length) {
+    const open = template.indexOf('${{', i);
+    if (open === -1) {
+      parts.push(template.slice(i));
+      break;
+    }
+    const close = template.indexOf('}}', open + 3);
+    if (close === -1) {
+      parts.push(template.slice(i));
+      break;
+    }
+    parts.push(template.slice(i, open));
+    i = close + 2;
+  }
+  return parts;
+}
 
-/** A display template with `${{ ... }}` holes, as a whole-string pattern. */
-function templateRe(template, matrixSuffix) {
-  const body = template.split(/\$\{\{[\s\S]*?\}\}/).map(reEscape).join('[\\s\\S]*?');
-  return new RegExp(`^${body}${matrixSuffix ? '(?: \\(.*\\))?' : ''}$`);
+/**
+ * Match `text` against a literal sequence with `${{ ... }}` wildcards in
+ * strictly linear O(N) time (no backtracking regex), optionally allowing a
+ * trailing single-line GitHub matrix suffix ` (...)`.
+ */
+function matchTemplate(template, text, matrixSuffix) {
+  if (typeof template !== 'string' || typeof text !== 'string') return false;
+  const parts = splitTemplateParts(template);
+  const first = parts[0];
+  if (!text.startsWith(first)) return false;
+
+  const isValidSuffix = (start) => {
+    if (!text.startsWith(' (', start) || !text.endsWith(')')) return false;
+    // Match JS `.` inside `(?: \(.*\))?`: no line terminators inside `(...)`.
+    for (let k = start + 2; k < text.length - 1; k++) {
+      const ch = text.charCodeAt(k);
+      if (ch === 10 || ch === 13 || ch === 0x2028 || ch === 0x2029) return false;
+    }
+    return true;
+  };
+
+  if (parts.length === 1) {
+    if (text.length === first.length) return true;
+    return matrixSuffix && isValidSuffix(first.length);
+  }
+
+  let pos = first.length;
+  for (let p = 1; p < parts.length - 1; p++) {
+    const seg = parts[p];
+    if (!seg) continue;
+    const found = text.indexOf(seg, pos);
+    if (found === -1) return false;
+    pos = found + seg.length;
+  }
+
+  const last = parts[parts.length - 1];
+  if (!last) return true;
+  if (text.endsWith(last) && text.length - last.length >= pos) return true;
+  if (!matrixSuffix || !text.endsWith(')')) return false;
+
+  // Check if `last` occurs immediately before a valid trailing ` (...)` suffix.
+  let lineStart = text.length - 1;
+  while (lineStart > pos) {
+    const ch = text.charCodeAt(lineStart - 1);
+    if (ch === 10 || ch === 13 || ch === 0x2028 || ch === 0x2029) break;
+    lineStart--;
+  }
+  const needle = `${last} (`;
+  let idx = text.indexOf(needle, Math.max(pos, lineStart - last.length - 2));
+  while (idx !== -1) {
+    if (isValidSuffix(idx + last.length)) return true;
+    idx = text.indexOf(needle, idx + 1);
+  }
+  return false;
 }
 
 const RUNNER_STEPS = /^(?:Set up job|Complete job|Initialize containers|Stop containers|Set up runner|Build container for action use: .*)$/;
@@ -507,14 +579,14 @@ export function resolveFailedStep(doc, jobName, stepName, stepNumber = null) {
   const callers = jobs.filter(([, j]) => typeof j?.uses === 'string');
   for (const [id, j] of callers) {
     const t = typeof j.name === 'string' ? j.name : id;
-    if (jobName === t || jobName.startsWith(`${t} / `) || templateRe(t, true).test(jobName.split(' / ')[0])) {
+    if (jobName === t || jobName.startsWith(`${t} / `) || matchTemplate(t, jobName.split(' / ')[0], true)) {
       return { job: id, unresolved: 'reusable workflow: the step is in the called file' };
     }
   }
   const matches = jobs.filter(([id, j]) => {
     if (!j || typeof j !== 'object' || typeof j.uses === 'string') return false;
     const t = typeof j.name === 'string' ? j.name : id;
-    return templateRe(t, true).test(jobName);
+    return matchTemplate(t, jobName, true);
   });
   if (!matches.length) return { unresolved: 'no job of this file displays as that name; the workflow may have changed since the run' };
   const exact = matches.filter(([id, j]) => (typeof j.name === 'string' ? j.name : id) === jobName);
@@ -534,7 +606,7 @@ export function resolveFailedStep(doc, jobName, stepName, stepNumber = null) {
     const d = stepDisplayName(st);
     if (d == null) return;
     const hasHole = typeof st.name === 'string' && /\$\{\{/.test(st.name);
-    if (hasHole ? templateRe(d, false).test(shown) : d === shown) fits.push(index);
+    if (hasHole ? matchTemplate(d, shown, false) : d === shown) fits.push(index);
   });
   // Post and pre steps exist only for `uses:` steps; a script step cannot own one.
   const eligible = phase === 'main' ? fits : fits.filter(i => typeof steps[i].uses === 'string');

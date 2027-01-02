@@ -35,74 +35,41 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 0,
       "assigned": 0,
-      "changed": 6,
+      "changed": 17,
       "moved": 0,
-      "parts": 2,
+      "parts": 4,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also runs test/sweep-reuse.test.mjs.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "test/sweep-reuse.test.mjs"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also runs test/sweep-reuse.test.mjs.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "test/sweep-reuse.test.mjs"
-        ]
-      },
-      {
         "kind": "landing",
-        "sentence": "package-lock.json is now also read by test/sweep-reuse.test.mjs.",
+        "sentence": ".github/workflows/pages.yml is now also read by test/lockfile-audit.test.mjs.",
         "subjects": [
-          "package-lock.json",
-          "test/sweep-reuse.test.mjs"
+          ".github/workflows/pages.yml",
+          "test/lockfile-audit.test.mjs"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "1 file added and 6 changed content, across 2 parts.",
+        "sentence": "17 files changed content, across 4 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "45ee14edbe08fe11545ce533e733bcbe43fd35a6",
-      "generatedAt": "2026-12-29T18:57:41.987Z"
+      "commit": "c1a328443759b9cdd220cd0f21f5bc96a0d0b9cd",
+      "generatedAt": "2026-12-29T22:25:33.189Z"
     },
     "unchanged": false
   },
-  "changesTogether": [
-    {
-      "a": "src/load.mjs",
-      "b": "src/workflow-risks.mjs",
-      "either": 8,
-      "partLabels": [
-        "src",
-        "src"
-      ],
-      "parts": [
-        "src",
-        "src"
-      ],
-      "relation": "inside",
-      "shared": 4
-    }
-  ],
+  "changesTogether": [],
   "changesTogetherNote": [
-    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
     "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "c1a328443759b9cdd220cd0f21f5bc96a0d0b9cd",
+  "commit": "cf3f8facbe2f6981021b2d980721b62702623ede",
   "defaultBranch": "main",
   "derived": "6 parts, mostly JavaScript (56 files), Astro (2), CSS (2) and TypeScript (2). Work enters through 6 doors; CI and Release each reach 3 parts, and CI is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run hk and hk-mcp.",
   "doors": [
@@ -389,10 +356,10 @@
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-29T22:25:33.189Z",
+  "generatedAt": "2027-01-02T08:29:16.442Z",
   "limits": [
-    "3 writes and 2 reads use paths built at run time and are not named here.",
-    "1 write and 44 reads go to a path their caller passes, not to this repository.",
+    "3 writes and 3 reads use paths built at run time and are not named here.",
+    "2 writes and 48 reads go to a path their caller passes, not to this repository.",
     "2 reads go to the directory the command is run in (package-lock.json and rules/), not to this repository.",
     "3 commands are built at run time and not followed, 1 of them in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
