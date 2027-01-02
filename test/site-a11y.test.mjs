@@ -220,15 +220,33 @@ test('global.css preserves theme imports and adds wrapping, focus-visible, th, a
   assert.match(css, /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)/);
 });
 
-test('Search.astro wraps default Starlight Search and syncs aria-label, wired in astro.config.mjs', () => {
+test('Search.astro wraps default Starlight Search, syncs aria-label, and announces live result counts', () => {
   const searchAstro = readSiteFile('src', 'components', 'Search.astro');
   assert.match(searchAstro, /@astrojs\/starlight\/components\/Search\.astro/);
   assert.match(searchAstro, /site-search\s+button\[data-open-modal\]/);
   assert.match(searchAstro, /setAttribute\(\s*['"]aria-label['"]/);
+  assert.match(searchAstro, /\.pagefind-ui__message/);
+  assert.match(searchAstro, /setAttribute\(\s*['"]role['"],\s*['"]status['"]\)/);
+  assert.match(searchAstro, /setAttribute\(\s*['"]aria-live['"],\s*['"]polite['"]\)/);
+  assert.match(searchAstro, /MutationObserver/);
+  assert.match(searchAstro, /data-search-live/);
   assert.match(searchAstro, /astro:after-swap/);
 
   const astroConfig = readSiteFile('astro.config.mjs');
   assert.match(astroConfig, /components\s*:\s*\{[^}]*Search\s*:\s*['"]\.\/src\/components\/Search\.astro['"]/s);
+});
+
+test('Starlight markdown tables are wrapped in keyboard-focusable horizontal scroll regions', () => {
+  const astroConfig = readSiteFile('astro.config.mjs');
+  assert.match(astroConfig, /accessibleTablesIntegration/);
+  assert.match(astroConfig, /sl-table-scroll/);
+  assert.match(astroConfig, /tabindex="0"/);
+  assert.match(astroConfig, /role="region"/);
+
+  const css = stripCssComments(readSiteFile('src', 'styles', 'starlight-custom.css'));
+  assert.match(css, /\.sl-markdown-content\s+\.sl-table-scroll/);
+  assert.match(css, /overflow-x:\s*auto/);
+  assert.match(css, /\.sl-markdown-content\s+\.sl-table-scroll:focus-visible/);
 });
 
 test('site package.json pins @mcptoolshop/site-theme ^2.4.1 and security overrides', () => {

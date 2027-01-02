@@ -61,7 +61,7 @@ test('schema defines all 12 baseline indexes plus composite run_id and 22 previo
   );
   const expected = [
     'idx_repo_snap', 'idx_issue_snap', 'idx_pr_snap', 'idx_wf_snap', 'idx_wfrun_snap',
-    'idx_finding_snap', 'idx_bprot_snap', 'idx_branch_snap', 'idx_ctx_snap',
+    'idx_finding_snap', 'idx_finding_snap_repo', 'idx_bprot_snap', 'idx_branch_snap', 'idx_ctx_snap',
     'idx_bill_snap', 'idx_rcost_snap', 'idx_rcjob_snap',
     'idx_rcost_snap_run', 'idx_rcjob_snap_run',
     'idx_atlas_fleet_snap', 'idx_cerr_snap_stage', 'idx_lock_snap', 'idx_lockadv_snap',
@@ -99,12 +99,17 @@ test('every (snapshot_id, repo) table uses index SEARCH on both columns with zer
     'workflow_run', 'run_failed_step', 'file_presence', 'security_alert',
     'repo_security', 'lockfile', 'lockfile_advisory', 'branch_protection',
     'check_context', 'billing_usage', 'run_cost', 'run_cost_job',
-    'cost_reconciliation', 'branch', 'repo_branches',
+    'cost_reconciliation', 'branch', 'repo_branches', 'finding',
   ];
   for (const table of repoTables) {
     const details = planDetails(db, `SELECT * FROM ${table} WHERE snapshot_id = ? AND repo = ?`, 1, 'alpha-app');
     assertIndexSearchOnly(details, `${table}(snapshot_id, repo)`);
   }
+  const findingPlan = planDetails(db, 'SELECT * FROM finding WHERE snapshot_id = ? AND repo = ?', 1, 'alpha-app');
+  assert.ok(
+    findingPlan.some(d => d.includes('idx_finding_snap_repo')),
+    `expected idx_finding_snap_repo in finding(snapshot_id, repo) plan:\n${findingPlan.join('\n')}`,
+  );
 });
 
 test('run_cost_job / run_cost join on (snapshot_id, run_id) uses composite indexes with zero SCANs', () => {
