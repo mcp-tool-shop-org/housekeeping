@@ -4,6 +4,10 @@
 // cannot quietly drift into the same silence.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   packageMapFromLockfile, advisoriesFromBulk, countBySeverity,
   lockfilePathsFromTree, normaliseSeverity, devOnlyPackages,
@@ -11,6 +15,10 @@ import {
 import {
   isSafeBranchRef, encodeSafeBranchPath, collectLockfiles, collectDeploySettings,
 } from '../src/collect.mjs';
+import { analyze } from '../src/analyze.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SCHEMA = readFileSync(join(ROOT, 'src', 'schema.sql'), 'utf8');
 
 const v3 = {
   lockfileVersion: 3,
@@ -189,4 +197,120 @@ test('collectLockfiles and collectDeploySettings block crafted defaultBranch tra
   assert.ok(deployCalls.every(u => !u.includes('/branches/') && !u.includes('/rules/branches/')));
   assert.equal(deployOut.errors.length, 1);
   assert.match(deployOut.errors[0].message, /unsafe defaultBranch ref/);
+});
+
+function createLockfileDb() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(SCHEMA);
+  db.prepare(
+    'INSERT INTO snapshot (id, taken_at, org, collector_version, repo_count, duration_ms, gh_login, notes) VALUES (?,?,?,?,?,?,?,?)',
+  ).run(1, '2026-10-01T00:00:00Z', 'org', '1.6.5', 1, 10, 'bot', null);
+  return db;
+}
+
+test('analyze matches lockfile advisories by exact (repo, path) without cross-path or cross-repo leakage', () => {
+  const db = createLockfileDb();
+  const addRepo = db.prepare(
+    'INSERT INTO repo (snapshot_id, name, is_archived, is_empty, default_branch) VALUES (?,?,?,?,?)',
+  );
+  const addSec = db.prepare(
+    'INSERT INTO repo_security (snapshot_id, repo, vuln_alerts, auto_security_fixes, alerts_total, critical, high, medium, low) VALUES (?,?,?,?,?,?,?,?,?)',
+  );
+  const addLock = db.prepare(
+    'INSERT INTO lockfile (snapshot_id, repo, path, blob_sha, size_bytes, lockfile_version, packages, critical, high, medium, low, prod_critical, prod_high, github_alerts, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+  );
+  const addAdv = db.prepare(
+    'INSERT INTO lockfile_advisory (snapshot_id, repo, path, package, version, severity, ghsa, title, url, vulnerable_versions, dev) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+  );
+
+  for (const repo of ['mono', 'other']) {
+    addRepo.run(1, repo, 0, 0, 'main');
+    addSec.run(1, repo, 1, 1, 0, 0, 0, 0, 0);
+  }
+
+  // Lockfile A: prod high + prod critical + dev critical + medium (ignored).
+  addLock.run(1, 'mono', 'packages/a/package-lock.json', 's1', 100, 3, 10, 2, 1, 1, 0, 1, 1, 0, null);
+  addAdv.run(1, 'mono', 'packages/a/package-lock.json', 'pkg-prod-hi', '1.0.0', 'high', 'GHSA-PROD-HIGH', 'h', 'u', '<2', 0);
+  addAdv.run(1, 'mono', 'packages/a/package-lock.json', 'pkg-prod-crit', '1.0.0', 'critical', 'GHSA-PROD-CRIT', 'c', 'u', '<2', 0);
+  addAdv.run(1, 'mono', 'packages/a/package-lock.json', 'pkg-dev-crit', '1.0.0', 'critical', 'GHSA-DEV-CRIT', 'dc', 'u', '<2', 1);
+  addAdv.run(1, 'mono', 'packages/a/package-lock.json', 'pkg-med', '1.0.0', 'medium', 'GHSA-MED', 'm', 'u', '<2', 0);
+
+  // Lockfile B: legacy snapshot (prod_critical NULL), only high advisory on this path.
+  addLock.run(1, 'mono', 'packages/b/package-lock.json', 's2', 100, 3, 10, 0, 1, 0, 0, null, null, 0, null);
+  addAdv.run(1, 'mono', 'packages/b/package-lock.json', 'pkg-b-hi', '2.0.0', 'high', 'GHSA-B-HIGH', 'bh', 'u', '<3', 0);
+
+  // Lockfile C: dev-only exposure.
+  addLock.run(1, 'mono', 'packages/c/package-lock.json', 's3', 100, 3, 10, 1, 0, 0, 0, 0, 0, 0, null);
+  addAdv.run(1, 'mono', 'packages/c/package-lock.json', 'pkg-c-dev', '3.0.0', 'critical', 'GHSA-C-DEV', 'cd', 'u', '<4', 1);
+
+  // Lockfile D: already reported by GitHub; skipped.
+  addLock.run(1, 'mono', 'packages/d/package-lock.json', 's4', 100, 3, 10, 1, 0, 0, 0, 1, 0, 1, null);
+  addAdv.run(1, 'mono', 'packages/d/package-lock.json', 'pkg-d-prod', '4.0.0', 'critical', 'GHSA-D-PROD', 'dp', 'u', '<5', 0);
+
+  // Separate repo sharing the exact same manifest path as Lockfile A.
+  addLock.run(1, 'other', 'packages/a/package-lock.json', 's5', 100, 3, 10, 1, 0, 0, 0, 1, 0, 0, null);
+  addAdv.run(1, 'other', 'packages/a/package-lock.json', 'pkg-other-crit', '5.0.0', 'critical', 'GHSA-OTHER-CRIT', 'oc', 'u', '<6', 0);
+
+  analyze(db, 1, { metaRepos: [] });
+  const rows = db.prepare(
+    "SELECT repo, code, message, evidence FROM finding WHERE snapshot_id = 1 AND code IN ('SECURITY_LOCKFILE_UNREPORTED', 'SECURITY_LOCKFILE_UNREPORTED_DEV') ORDER BY repo, code, message",
+  ).all();
+
+  assert.equal(rows.length, 5);
+  assert.deepEqual(
+    rows.map(r => [r.repo, r.code, r.evidence.split(' ')[1]]),
+    [
+      ['mono', 'SECURITY_LOCKFILE_UNREPORTED', 'GHSA-PROD-CRIT'],
+      ['mono', 'SECURITY_LOCKFILE_UNREPORTED', 'GHSA-B-HIGH'],
+      ['mono', 'SECURITY_LOCKFILE_UNREPORTED_DEV', 'GHSA-DEV-CRIT'],
+      ['mono', 'SECURITY_LOCKFILE_UNREPORTED_DEV', 'GHSA-C-DEV'],
+      ['other', 'SECURITY_LOCKFILE_UNREPORTED', 'GHSA-OTHER-CRIT'],
+    ],
+  );
+});
+
+test('analyze scales linearly on monorepos with many lockfiles and advisories', () => {
+  const db = createLockfileDb();
+  const lockCount = 150;
+  const advPerLock = 65;
+
+  db.exec('BEGIN');
+  db.prepare(
+    'INSERT INTO repo (snapshot_id, name, is_archived, is_empty, default_branch) VALUES (?,?,?,?,?)',
+  ).run(1, 'prototypes', 0, 0, 'main');
+  db.prepare(
+    'INSERT INTO repo_security (snapshot_id, repo, vuln_alerts, auto_security_fixes, alerts_total, critical, high, medium, low) VALUES (?,?,?,?,?,?,?,?,?)',
+  ).run(1, 'prototypes', 1, 1, 0, 0, 0, 0, 0);
+
+  const addLock = db.prepare(
+    'INSERT INTO lockfile (snapshot_id, repo, path, blob_sha, size_bytes, lockfile_version, packages, critical, high, medium, low, prod_critical, prod_high, github_alerts, error) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+  );
+  const addAdv = db.prepare(
+    'INSERT INTO lockfile_advisory (snapshot_id, repo, path, package, version, severity, ghsa, title, url, vulnerable_versions, dev) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+  );
+  for (let i = 0; i < lockCount; i++) {
+    const path = `apps/pkg-${i}/package-lock.json`;
+    addLock.run(1, 'prototypes', path, `sha-${i}`, 100, 3, 10, 1, advPerLock - 1, 0, 0, 1, advPerLock - 1, 0, null);
+    for (let j = 0; j < advPerLock; j++) {
+      const sev = j === advPerLock - 1 ? 'critical' : 'high';
+      const ghsa = j === advPerLock - 1 ? `GHSA-LOCK-${i}-CRIT` : `GHSA-LOCK-${i}-${j}`;
+      addAdv.run(1, 'prototypes', path, `dep-${j}`, '1.0.0', sev, ghsa, 't', 'u', '<2', 0);
+    }
+  }
+  db.exec('COMMIT');
+
+  const start = performance.now();
+  analyze(db, 1, { metaRepos: [] });
+  const elapsedMs = performance.now() - start;
+
+  const findings = db.prepare(
+    "SELECT message, evidence FROM finding WHERE snapshot_id = 1 AND code = 'SECURITY_LOCKFILE_UNREPORTED'",
+  ).all();
+  assert.equal(findings.length, lockCount);
+  for (let i = 0; i < lockCount; i++) {
+    const row = findings.find(f => f.message.includes(`apps/pkg-${i}/package-lock.json`));
+    assert.ok(row, `missing finding for apps/pkg-${i}/package-lock.json`);
+    assert.match(row.evidence, new RegExp(`GHSA-LOCK-${i}-CRIT \\(critical\\)`));
+  }
+  assert.ok(elapsedMs < 2000, `analyze took ${elapsedMs.toFixed(1)}ms on ${lockCount * advPerLock} advisories`);
 });
