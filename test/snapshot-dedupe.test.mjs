@@ -11,7 +11,10 @@
 // history, so that second half matters as much as the first.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canonicalJson, snapshotFingerprint } from '../src/collect.mjs';
+import { mkdtempSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { canonicalJson, snapshotFingerprint, lastWrittenSweepHash, sweep } from '../src/collect.mjs';
 
 // ----------------------------------------------------------- canonical ----
 
@@ -106,4 +109,51 @@ test('the fingerprint is stable across key insertion order at the top level', ()
   const a = { taken_at: 'x', org: 'o', repos: [] };
   const b = { repos: [], org: 'o', taken_at: 'y' };
   assert.equal(snapshotFingerprint(a), snapshotFingerprint(b));
+});
+
+test('[54c9dda3] lastWrittenSweepHash resolves recorded content_hash and skips re-parsing previous snapshot on changed sweeps', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'hk-dedupe-'));
+  try {
+    const snapsDir = join(dir, 'snapshots');
+    const logPath = join(dir, 'sweeps.jsonl');
+    const mkDeps = (repoName) => ({
+      whoami: async () => 'acme-bot',
+      collectRepos: async () => ({ repos: [{ name: repoName }], total: 1, rateLimit: { remaining: 4999 } }),
+      refreshMergeable: async () => 0,
+      collectWorkflowFiles: async () => new Map(),
+      collectDeploySettings: async () => ({ ok: true, calls: 0, repos: {}, errors: [] }),
+      collectRuns: async () => ({ runs: [], errors: [] }),
+      collectFailedSteps: async () => ({ ok: true, runs: [] }),
+      collectNpm: async () => [],
+      collectSecurity: async () => ({ ok: true, alerts: [], auto_security_fixes: {}, vulnerability_alerts: {} }),
+      collectBranches: async () => ({ ok: true, repos: {}, errors: [] }),
+      collectLockfiles: async () => ({}),
+      collectAtlasMaps: async () => ({ ok: true, fleet_version: { version: '1.28.0' }, repos: {} }),
+      collectBilling: async () => ({ ok: true, year: 2026, month: 10, items: [] }),
+      collectRunCosts: async () => ({ ok: true, runs: [], errors: [] }),
+      writeSnapshot: true,
+      snapshotsDir: snapsDir,
+      sweepLogPath: logPath,
+    });
+
+    // Sweep 1 writes initial snapshot + sweeps.jsonl content_hash.
+    const r1 = await sweep('acme-org', { started: Date.now(), takenAt: '2026-10-01T00:00:00.000Z', stage: 'start', login: null }, mkDeps('alpha'));
+    assert.equal(r1.duplicate, false);
+    const snap1Name = readdirSync(snapsDir).sort().at(-1);
+    assert.equal(lastWrittenSweepHash(logPath, snap1Name), r1.fingerprint);
+    assert.equal(lastWrittenSweepHash(logPath, 'other.json'), null);
+
+    // Sweep 2 is identical -> detected as duplicate via sweeps.jsonl hash.
+    const r2 = await sweep('acme-org', { started: Date.now(), takenAt: '2026-10-01T01:00:00.000Z', stage: 'start', login: null }, mkDeps('alpha'));
+    assert.equal(r2.duplicate, true);
+    assert.equal(readdirSync(snapsDir).length, 1);
+
+    // Corrupt snap1 on disk: Sweep 3 has a DIFFERENT hash, so it must NOT parse snap1 at all!
+    writeFileSync(join(snapsDir, snap1Name), '{corrupt-not-json');
+    const r3 = await sweep('acme-org', { started: Date.now(), takenAt: '2026-10-01T02:00:00.000Z', stage: 'start', login: null }, mkDeps('beta'));
+    assert.equal(r3.duplicate, false);
+    assert.equal(readdirSync(snapsDir).length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

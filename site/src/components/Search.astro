@@ -14,6 +14,53 @@ import DefaultSearch from '@astrojs/starlight/components/Search.astro';
     }
   }
 
-  syncSearchButtonLabel();
-  document.addEventListener('astro:after-swap', syncSearchButtonLabel);
+  function wireSearchLiveRegion() {
+    for (const host of document.querySelectorAll('site-search')) {
+      if (!(host instanceof HTMLElement) || host.dataset.liveWired === '1') continue;
+      host.dataset.liveWired = '1';
+
+      let liveNode = host.querySelector('[data-search-live]');
+      if (!liveNode) {
+        liveNode = document.createElement('span');
+        liveNode.className = 'sr-only';
+        liveNode.setAttribute('data-search-live', '');
+        liveNode.setAttribute('role', 'status');
+        liveNode.setAttribute('aria-live', 'polite');
+        liveNode.setAttribute('aria-atomic', 'true');
+        host.appendChild(liveNode);
+      }
+
+      let lastAnnounced = '';
+      const syncMessages = () => {
+        const messages = host.querySelectorAll('.pagefind-ui__message');
+        let latest = '';
+        for (const msg of messages) {
+          if (msg.getAttribute('role') !== 'status') msg.setAttribute('role', 'status');
+          if (msg.getAttribute('aria-live') !== 'polite') msg.setAttribute('aria-live', 'polite');
+          if (msg.getAttribute('aria-atomic') !== 'true') msg.setAttribute('aria-atomic', 'true');
+          const text = (msg.textContent ?? '').replace(/\s+/g, ' ').trim();
+          if (text) latest = text;
+        }
+        if (latest && latest !== lastAnnounced && liveNode) {
+          lastAnnounced = latest;
+          liveNode.textContent = '';
+          requestAnimationFrame(() => {
+            if (liveNode) liveNode.textContent = latest;
+          });
+        }
+      };
+
+      const observer = new MutationObserver(syncMessages);
+      observer.observe(host, { childList: true, subtree: true, characterData: true });
+      syncMessages();
+    }
+  }
+
+  function initSearchA11y() {
+    syncSearchButtonLabel();
+    wireSearchLiveRegion();
+  }
+
+  initSearchA11y();
+  document.addEventListener('astro:after-swap', initSearchA11y);
 </script>

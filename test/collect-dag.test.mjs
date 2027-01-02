@@ -14,6 +14,9 @@ import {
   sweep,
   recordingFailure,
   snapshotFingerprint,
+  refreshMergeable,
+  collectRuns,
+  backfillDefaultBranchRuns,
   collectDeploySettings,
   collectSecurity,
   collectLockfiles,
@@ -472,4 +475,128 @@ test('DAG sweep outperforms sequential execution under mocked I/O latency', asyn
     dagMs < seqMs * 0.55,
     `expected DAG (${dagMs.toFixed(0)}ms) to be >1.8x faster than sequential (${seqMs.toFixed(0)}ms)`,
   );
+});
+
+test('[d71b8bd1] collectSecurity skips archived repos and probes auto-security-fixes only for alerted repos', async () => {
+  const statusCalls = [];
+  const fixCalls = [];
+  const out = await collectSecurity(
+    'acme-org',
+    [
+      { name: 'alerted-app', isArchived: false },
+      { name: 'clean-app', isArchived: false },
+      { name: 'archived-app', isArchived: true },
+    ],
+    {
+      getPaged: async () => [
+        { repository: { name: 'alerted-app' }, number: 1, security_advisory: { severity: 'high' } },
+        { repository: { name: 'archived-app' }, number: 2, security_advisory: { severity: 'low' } },
+      ],
+      getStatus: async (path) => { statusCalls.push(path); return 204; },
+      getRest: async (path) => { fixCalls.push(path); return { enabled: false }; },
+    },
+  );
+
+  assert.deepEqual(statusCalls.sort(), [
+    'repos/acme-org/alerted-app/vulnerability-alerts',
+    'repos/acme-org/clean-app/vulnerability-alerts',
+  ]);
+  assert.deepEqual(fixCalls, ['repos/acme-org/alerted-app/automated-security-fixes']);
+  assert.equal(out.vulnerability_alerts['archived-app'], undefined);
+  assert.equal(out.auto_security_fixes['alerted-app'], 0);
+  assert.equal(out.auto_security_fixes['clean-app'], undefined);
+});
+
+test('[117eeafb] collectRuns skips backfill for archived and <30-run repos and parallelizes backfillDefaultBranchRuns', async () => {
+  const calls = [];
+  let backfillInFlight = 0, backfillPeak = 0;
+
+  const mkRun = (id, path = '.github/workflows/ci.yml') => ({
+    id, run_number: id, name: 'CI', path, event: 'push',
+    status: 'completed', conclusion: 'success', head_branch: 'main',
+    created_at: '2026-10-01T00:00:00Z', updated_at: '2026-10-01T00:01:00Z',
+    html_url: `https://github.com/acme-org/r/actions/runs/${id}`,
+  });
+
+  const get = async (path) => {
+    calls.push(path);
+    if (path.includes('/actions/runs?per_page=30')) {
+      if (path.includes('/busy-app/')) {
+        return { workflow_runs: Array.from({ length: 30 }, (_, i) => mkRun(i + 1)) };
+      }
+      if (path.includes('/archived-app/')) {
+        return { workflow_runs: Array.from({ length: 30 }, (_, i) => mkRun(100 + i)) };
+      }
+      return { workflow_runs: [mkRun(200)] };
+    }
+    backfillInFlight++;
+    backfillPeak = Math.max(backfillPeak, backfillInFlight);
+    await sleep(20);
+    backfillInFlight--;
+    return { workflow_runs: [mkRun(999, `.github/workflows/${path.split('/workflows/')[1].split('/')[0]}`)] };
+  };
+
+  const repos = [
+    {
+      name: 'busy-app', isEmpty: false, isArchived: false, defaultBranchRef: { name: 'main' },
+      wfTree: { entries: [
+        { name: 'ci.yml', type: 'blob' },
+        { name: 'pages.yml', type: 'blob' },
+        { name: 'release.yml', type: 'blob' },
+        { name: 'audit.yml', type: 'blob' },
+      ] },
+    },
+    {
+      name: 'quiet-app', isEmpty: false, isArchived: false, defaultBranchRef: { name: 'main' },
+      wfTree: { entries: [{ name: 'ci.yml', type: 'blob' }, { name: 'release.yml', type: 'blob' }] },
+    },
+    {
+      name: 'archived-app', isEmpty: false, isArchived: true, defaultBranchRef: { name: 'main' },
+      wfTree: { entries: [{ name: 'ci.yml', type: 'blob' }, { name: 'release.yml', type: 'blob' }] },
+    },
+  ];
+
+  const { runs, errors } = await collectRuns('acme-org', repos, { get, backfillConcurrency: 3 });
+  assert.deepEqual(errors, []);
+  const backfillCalls = calls.filter(c => c.includes('/actions/workflows/'));
+  assert.equal(backfillCalls.length, 3, 'only busy-app missing workflows should backfill');
+  assert.ok(backfillCalls.every(c => c.includes('/busy-app/')));
+  assert.ok(backfillPeak >= 2, `expected concurrent backfill calls, peak=${backfillPeak}`);
+  assert.equal(runs.filter(r => r.repo === 'busy-app').length, 33);
+
+  const emptyBackfill = await backfillDefaultBranchRuns('acme-org', 'busy-app', 'main', ['ci.yml'], new Set(['ci.yml']), { get });
+  assert.deepEqual(emptyBackfill, []);
+});
+
+test('[07fb33da] refreshMergeable dispatches 8-PR GraphQL batches concurrently', async () => {
+  let inFlight = 0, peak = 0;
+  const repos = [{
+    name: 'mega-app',
+    prList: {
+      nodes: Array.from({ length: 20 }, (_, i) => ({ number: i + 1, mergeable: 'UNKNOWN' })),
+    },
+  }];
+
+  const resolved = await refreshMergeable('acme-org', repos, {
+    batchSize: 8,
+    concurrency: 3,
+    delayMs: 0,
+    query: async (_q, vars) => {
+      inFlight++;
+      peak = Math.max(peak, inFlight);
+      await sleep(25);
+      inFlight--;
+      const data = {};
+      for (let k = 0; k < 8; k++) {
+        if (vars[`n${k}`] !== undefined) {
+          data[`p${k}`] = { pullRequest: { number: vars[`n${k}`], mergeable: 'MERGEABLE' } };
+        }
+      }
+      return { data };
+    },
+  });
+
+  assert.equal(resolved, 20);
+  assert.ok(peak >= 2, `expected concurrent mergeable GraphQL batches, peak=${peak}`);
+  assert.ok(repos[0].prList.nodes.every(p => p.mergeable === 'MERGEABLE'));
 });

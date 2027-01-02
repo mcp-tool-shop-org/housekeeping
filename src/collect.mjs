@@ -176,6 +176,28 @@ function latestSnapshotOnDisk(dir) {
   } catch { return null; }
 }
 
+/** Read the latest written content_hash matching `expectedFile` from sweeps.jsonl, or null. */
+export function lastWrittenSweepHash(sweepLogPath, expectedFile) {
+  if (!expectedFile || !existsSync(sweepLogPath)) return null;
+  try {
+    const lines = readFileSync(sweepLogPath, 'utf8').split(/\r?\n/);
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      let entry;
+      try { entry = JSON.parse(line); } catch { continue; }
+      if (entry?.result === 'written' && entry.file === expectedFile && typeof entry.content_hash === 'string' && entry.content_hash.length > 0) {
+        return entry.content_hash;
+      }
+      // Once we pass any written entry for a different file, stop searching older history.
+      if (entry?.result === 'written' && entry.file && entry.file !== expectedFile) {
+        return null;
+      }
+    }
+  } catch { /* unreadable log falls back to reading snapshot file */ }
+  return null;
+}
+
 // Every sweep appends one line here whether or not it produced a snapshot. This
 // is what keeps the append-only rule honest while skipping a duplicate write:
 // the 9 MB payload is dropped, the fact that we looked is not.
@@ -340,35 +362,51 @@ const shape = (repo, w) => ({
  * on the default branch. A repo with chatty CI costs nothing extra, and the
  * default-branch claim stops depending on how busy its neighbours were.
  */
-async function backfillDefaultBranchRuns(org, repo, branch, wfFiles, seenPaths, cap = 12) {
+export async function backfillDefaultBranchRuns(org, repo, branch, wfFiles, seenPaths, opts = {}) {
+  const { cap = 12, concurrency = 4, get = rest } =
+    typeof opts === 'number' ? { cap: opts } : opts;
   const gaps = wfFiles.filter(f => !seenPaths.has(f)).slice(0, cap);
-  const found = [];
-  for (const file of gaps) {
+  if (!gaps.length) return [];
+  const results = await pMap(gaps, async file => {
     try {
-      const data = await rest(
+      const data = await get(
         `repos/${org}/${repo}/actions/workflows/${encodeURIComponent(file)}/runs`
         + `?branch=${encodeURIComponent(branch)}&per_page=1`);
       const w = (data.workflow_runs ?? [])[0];
-      if (w) found.push(shape(repo, w));
-    } catch { /* workflow never registered, or deleted upstream: nothing to claim */ }
+      return w ? shape(repo, w) : null;
+    } catch {
+      /* workflow never registered, or deleted upstream: nothing to claim */
+      return null;
+    }
+  }, concurrency);
+  const found = [];
+  for (const res of results) {
+    if (res.ok && res.value) found.push(res.value);
   }
   return found;
 }
 
 /** Pass 3 - recent Actions runs. GraphQL has no Actions surface, so REST is the only path. */
-async function collectRuns(org, repos, concurrency = 10) {
+export async function collectRuns(org, repos, opts = {}) {
+  const { concurrency = 10, backfillConcurrency = 4, get = rest } =
+    typeof opts === 'number' ? { concurrency: opts } : opts;
   const live = repos.filter(r => !r.isEmpty && (r.wfTree?.entries?.length ?? 0) > 0);
   const results = await pMap(live, async r => {
-    const data = await rest(`repos/${org}/${r.name}/actions/runs?per_page=30`);
+    const data = await get(`repos/${org}/${r.name}/actions/runs?per_page=30`);
     const window = (data.workflow_runs ?? []).map(w => shape(r.name, w));
     const branch = r.defaultBranchRef?.name;
-    if (!branch) return window;
+    // Skip backfill when archived, missing a default branch, or when the repo has
+    // fewer than 30 runs total (every run that ever existed is already in `window`).
+    if (!branch || r.isArchived || window.length < 30) return window;
     const wfFiles = (r.wfTree?.entries ?? [])
       .filter(e => e.type === 'blob' && /\.ya?ml$/i.test(e.name)).map(e => e.name);
     const seen = new Set(window
       .filter(x => x.branch === branch)
       .map(x => (x.path ?? '').split('/').pop()));
-    const extra = await backfillDefaultBranchRuns(org, r.name, branch, wfFiles, seen);
+    const extra = await backfillDefaultBranchRuns(org, r.name, branch, wfFiles, seen, {
+      concurrency: backfillConcurrency,
+      get,
+    });
     return window.concat(extra);
   }, concurrency);
   log(`actions runs: ${results.filter(r => r.ok).length}/${live.length} repos ok`);
@@ -792,8 +830,8 @@ async function collectNpm(repos, concurrency = 12) {
  * triggers the computation and returns UNKNOWN. Re-query those PRs so conflict
  * counts are real. Skipping this undercounted conflicts sevenfold on one sweep.
  */
-async function refreshMergeable(org, repos, opts = {}) {
-  const { batchSize = 8, query = graphql, delayMs = 3000 } =
+export async function refreshMergeable(org, repos, opts = {}) {
+  const { batchSize = 8, concurrency = 4, query = graphql, delayMs = 3000 } =
     typeof opts === 'number' ? { batchSize: opts } : opts;
   const pending = [];
   for (const r of repos) {
@@ -810,9 +848,12 @@ async function refreshMergeable(org, repos, opts = {}) {
     byRepo.set(r.name, new Map((r.prList?.nodes ?? []).map(p => [p.number, p])));
   }
 
-  let resolved = 0;
+  const batches = [];
   for (let i = 0; i < pending.length; i += batchSize) {
-    const batch = pending.slice(i, i + batchSize);
+    batches.push(pending.slice(i, i + batchSize));
+  }
+
+  const results = await pMap(batches, async batch => {
     const varDecls = ['$owner:String!'];
     const variables = { owner: org };
     const parts = batch.map((t, k) => {
@@ -826,14 +867,21 @@ async function refreshMergeable(org, repos, opts = {}) {
       body = await query(`query(${varDecls.join(', ')}){ ${parts.join(' ')} }`, variables);
     } catch (e) {
       log(`  mergeable batch failed: ${e.message?.slice(0, 120)}`);
-      continue;
+      return 0;
     }
+    let batchResolved = 0;
     batch.forEach((t, k) => {
       const pr = body.data?.[`p${k}`]?.pullRequest;
       if (!pr || pr.mergeable === 'UNKNOWN') return;
       const node = byRepo.get(t.repo)?.get(pr.number);
-      if (node) { node.mergeable = pr.mergeable; resolved++; }
+      if (node) { node.mergeable = pr.mergeable; batchResolved++; }
     });
+    return batchResolved;
+  }, concurrency);
+
+  let resolved = 0;
+  for (const res of results) {
+    if (res.ok) resolved += res.value;
   }
   log(`mergeable: resolved ${resolved}/${pending.length}`);
   return resolved;
@@ -880,33 +928,44 @@ export async function collectSecurity(org, repos, opts = {}) {
     }
   })();
 
-  const repoTask = pMap(repos, async r => {
+  const activeRepos = repos.filter(r => !r.isArchived);
+
+  const scanTask = pMap(activeRepos, async r => {
     // Whether the repo is scanned AT ALL. Without this, an unscanned repo
     // reports zero alerts and is indistinguishable from a clean one -- which
     // is how a repo sits unscanned while the sweep calls it healthy.
     // 204 = enabled, 404 = disabled; the endpoint has no body either way.
-    const [st, fix] = await Promise.all([
-      getStatus(`repos/${org}/${r.name}/vulnerability-alerts`),
-      getRest(`repos/${org}/${r.name}/automated-security-fixes`)
-        .then(d => (d?.enabled === true ? 1 : 0))
-        .catch(e => {
-          if (e?.isRateLimit) throw e;
-          return null;   // no permission, or alerts are off entirely
-        }),
-    ]);
+    const st = await getStatus(`repos/${org}/${r.name}/vulnerability-alerts`);
     return {
       repo: r.name,
       scanned: st === 204 ? 1 : st === 404 ? 0 : null,
-      fix,
     };
   }, concurrency);
 
-  const [{ ok: alertsOk, alerts }, repoResults] = await Promise.all([alertsTask, repoTask]);
-  const fixes = {};
+  const [{ ok: alertsOk, alerts }, scanResults] = await Promise.all([alertsTask, scanTask]);
   const scanned = {};
-  for (const res of repoResults) {
+  for (const res of scanResults) {
     if (!res.ok) continue;
     scanned[res.value.repo] = res.value.scanned;
+  }
+
+  // Downstream analysis only reads `auto_security_fixes` for active repositories
+  // with open alerts, so probe only alerted active repositories.
+  const alertedSet = new Set(alerts.map(a => a.repo).filter(Boolean));
+  const fixTargets = activeRepos.filter(r => alertedSet.has(r.name));
+  const fixResults = await pMap(fixTargets, async r => {
+    const fix = await getRest(`repos/${org}/${r.name}/automated-security-fixes`)
+      .then(d => (d?.enabled === true ? 1 : 0))
+      .catch(e => {
+        if (e?.isRateLimit) throw e;
+        return null;   // no permission, or alerts are off entirely
+      });
+    return { repo: r.name, fix };
+  }, concurrency);
+
+  const fixes = {};
+  for (const res of fixResults) {
+    if (!res.ok) continue;
     fixes[res.value.repo] = res.value.fix;
   }
 
@@ -1456,49 +1515,55 @@ export async function sweep(org, ctx, deps = {}) {
     return { snapshot, file: null, duplicate: false, fingerprint };
   }
 
-  const dir = join(DATA_DIR, 'snapshots');
+  const dir = d.snapshotsDir ?? join(DATA_DIR, 'snapshots');
+  const sweepLogPath = d.sweepLogPath ?? SWEEP_LOG;
+  const writeSweepLog = d.recordSweep ?? ((entry) => {
+    try { appendFileSync(sweepLogPath, JSON.stringify(entry) + '\n'); }
+    catch (e) { log(`WARNING could not append to sweeps.jsonl: ${e.message}`); }
+  });
   mkdirSync(dir, { recursive: true });
 
   // Skip writing a snapshot that observed exactly what the previous one did.
-  // Ten sweeps landed inside two hours on 2026-09-08 and two of them
-  // (00-02-37, 00-04-27) were byte-identical apart from the timestamp -- 9 MB
-  // of working tree recording zero drift. Drift between snapshots is the whole
-  // point of keeping them, and an identical snapshot contains none.
-  //
-  // This is NOT a deletion and does not soften the append-only rule: nothing on
-  // disk is touched, and the sweep is still recorded in data/sweeps.jsonl. We
-  // drop the payload, not the fact that we looked.
-  //
-  // Only the immediately previous snapshot is compared. A sweep that matches an
-  // OLDER one after something moved and moved back is a real change and must be
-  // written. Any doubt resolves toward writing: an unreadable previous snapshot
-  // is treated as different, never as a match.
+  // Look up the previous snapshot's recorded content_hash in sweeps.jsonl first
+  // so changed sweeps avoid reading, parsing, and re-hashing a 10+ MB file.
   const prevFile = latestSnapshotOnDisk(dir);
+  let prevHash = prevFile ? lastWrittenSweepHash(sweepLogPath, basename(prevFile)) : null;
   let prevSnap = null;
-  if (prevFile) {
-    try { prevSnap = JSON.parse(readFileSync(prevFile, 'utf8')); }
-    catch (e) { log(`previous snapshot unreadable (${e.message}); writing this one`); }
+  if (prevFile && !prevHash) {
+    try {
+      prevSnap = JSON.parse(readFileSync(prevFile, 'utf8'));
+      prevHash = snapshotFingerprint(prevSnap);
+    } catch (e) {
+      log(`previous snapshot unreadable (${e.message}); writing this one`);
+    }
   }
-  if (prevSnap && snapshotFingerprint(prevSnap) === fingerprint) {
-    recordSweep({
-      at: takenAt, result: 'duplicate', identical_to: basename(prevFile),
-      content_hash: fingerprint, duration_ms: snapshot.duration_ms,
-      repo_count: snapshot.repo_count, collector_version: COLLECTOR_VERSION,
-    });
-    log(`identical to ${basename(prevFile)} - no snapshot written, sweep recorded in data/sweeps.jsonl`);
-    // Return the snapshot that EXISTS on disk, so a caller loading this result
-    // puts a row in the database that `npm run rebuild` can reproduce.
-    return { snapshot: prevSnap, file: prevFile, duplicate: true, fingerprint };
+  if (prevFile && prevHash === fingerprint) {
+    if (!prevSnap) {
+      try { prevSnap = JSON.parse(readFileSync(prevFile, 'utf8')); }
+      catch (e) { log(`previous snapshot unreadable (${e.message}); writing this one`); }
+    }
+    if (prevSnap) {
+      writeSweepLog({
+        at: takenAt, result: 'duplicate', identical_to: basename(prevFile),
+        content_hash: fingerprint, duration_ms: snapshot.duration_ms,
+        repo_count: snapshot.repo_count, collector_version: COLLECTOR_VERSION,
+      });
+      log(`identical to ${basename(prevFile)} - no snapshot written, sweep recorded in data/sweeps.jsonl`);
+      // Return the snapshot that EXISTS on disk, so a caller loading this result
+      // puts a row in the database that `npm run rebuild` can reproduce.
+      return { snapshot: prevSnap, file: prevFile, duplicate: true, fingerprint };
+    }
   }
 
   const file = join(dir, `${takenAt.replace(/[:.]/g, '-')}.json`);
-  writeFileSync(file, JSON.stringify(snapshot, null, 1));
-  recordSweep({
+  const serialized = JSON.stringify(snapshot, null, 1);
+  writeFileSync(file, serialized);
+  writeSweepLog({
     at: takenAt, result: 'written', file: basename(file),
     content_hash: fingerprint, duration_ms: snapshot.duration_ms,
     repo_count: snapshot.repo_count, collector_version: COLLECTOR_VERSION,
   });
-  log(`wrote ${file} (${(JSON.stringify(snapshot).length / 1e6).toFixed(2)} MB) in ${snapshot.duration_ms}ms`);
+  log(`wrote ${file} (${(Buffer.byteLength(serialized, 'utf8') / 1e6).toFixed(2)} MB) in ${snapshot.duration_ms}ms`);
   return { snapshot, file, duplicate: false, fingerprint };
 }
 
